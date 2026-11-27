@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tarih | 27 Kasım 2026 |
-| Durum | Onay bekliyor |
+| Durum | Onaylandı (27 Kasım 2026) |
 | Repo | `Atovski/ATS` (public), yayın GitHub Pages |
 | Çalışma adı | ATS Röntgeni (Claude'un önerisi, değiştirilebilir) |
 
