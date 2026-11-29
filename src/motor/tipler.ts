@@ -248,3 +248,62 @@ export interface IlanIstatistik {
   yuzde: number;
   ham: string;
 }
+
+// ---- Şartlar ve ilan analizi (Görev 9) ----
+
+export type RolAilesi = 'musteri-hizmetleri' | 'supervizor' | 'dijital-pazarlama' | 'satis' | 'operasyon' | 'teknik-destek' | 'diger';
+
+export type SartGucu = 'olmazsa-olmaz' | 'arti';
+
+interface SartOrtak {
+  id: string;
+  guc: SartGucu;
+  kaynakCumle: string;
+  kural: string;
+  kullaniciDuzeltti: boolean;
+}
+
+/** Tasarım §10'daki Sart; değeri türe göre daraltılmış. */
+export type Sart = SartOrtak &
+  (
+    | { tur: 'deneyim'; deger: { minYil: number; alan: string | null; alanHam: string | null } }
+    | { tur: 'yoneticilik'; deger: { minYil: number | null } }
+    | { tur: 'egitim'; deger: { derece: EgitimDerecesi } }
+    | { tur: 'dil'; deger: { dil: string; seviye: CefrSeviye; seviyeVarsayildi: boolean } }
+    | { tur: 'askerlik'; deger: { tecilKabul: boolean } }
+    | { tur: 'ehliyet'; deger: { sinif: string } }
+    | { tur: 'konum'; deger: { sehir: string | null } }
+    | { tur: 'calisma-duzeni'; deger: { duzen: 'vardiya' | 'hafta-sonu' } }
+    | { tur: 'beceri' | 'kisisel-beceri'; deger: { terim: string } }
+  );
+
+export type SartTuru = Sart['tur'];
+
+export interface AnahtarKelime {
+  terim: string;
+  agirlik: 1 | 2;
+  kaynak: 'sozluk' | 'unvan' | 'alan' | 'kullanici';
+  kaynakCumle: string | null;
+}
+
+export interface IlanAnalizi {
+  ust: IlanUstBilgi;
+  istatistikler: IlanIstatistik[];
+  dil: 'tr' | 'en';
+  aciklama: string;
+  rolAilesi: RolAilesi;
+  /** Deneyimin sayılacağı alan: süpervizör ilanında yönetilen işin ailesi. */
+  alanAilesi: RolAilesi;
+  rolNedeni: string;
+  sartlar: Sart[];
+  kelimeler: AnahtarKelime[];
+  sozlukDisi: string[];
+}
+
+export interface IlanDuzeltmeleri {
+  silinenSartlar: string[];
+  eklenenSartlar: Sart[];
+  degisenSartlar: Record<string, Partial<Pick<Sart, 'guc' | 'deger'>>>;
+  eklenenKelimeler: string[];
+  silinenKelimeler: string[];
+}

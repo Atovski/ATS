@@ -17,8 +17,8 @@ export const DERECE_ADLARI: Record<EgitimDerecesi, string> = {
 const KALIPLAR: { derece: EgitimDerecesi; kaliplar: string[] }[] = [
   { derece: 'doktora', kaliplar: ['doktora', 'phd', 'ph d', 'doctorate', 'doctoral'] },
   { derece: 'yuksek-lisans', kaliplar: ['yuksek lisans', 'yukseklisans', 'master', 'masters', 'mba', 'msc', 'm sc'] },
-  { derece: 'on-lisans', kaliplar: ['on lisans', 'onlisans', 'associate degree', 'associate', 'meslek yuksekokulu', 'myo', '2 yillik', 'iki yillik'] },
-  { derece: 'lisans', kaliplar: ['lisans', 'bachelor', 'bachelors', 'bsc', 'b sc', 'undergraduate', 'university degree', 'college degree', 'universite mezunu', 'universitelerin', '4 yillik', 'dort yillik'] },
+  { derece: 'on-lisans', kaliplar: ['on lisans', 'onlisans', 'associate degree', 'associates degree', 'associate s degree', 'meslek yuksekokulu', 'myo'] },
+  { derece: 'lisans', kaliplar: ['lisans', 'bachelor', 'bachelors', 'bsc', 'b sc', 'undergraduate', 'university degree', 'college degree', 'universite mezunu', 'universitelerin'] },
   { derece: 'lise', kaliplar: ['lise', 'lisesi', 'high school', 'secondary school'] },
 ];
 

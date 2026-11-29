@@ -91,3 +91,20 @@ export function grupDili(grup: EsAnlamGrubu, terim: string): 'tr' | 'en' | null 
   if (grup.en.some(ayni)) return 'en';
   return null;
 }
+
+/** Terimleri eş anlam gruplarının bütün üyeleriyle genişletir (önce terimin kendisi). */
+export function genislet(terimler: string[]): string[] {
+  const sonuc: string[] = [];
+  const gorulen = new Set<string>();
+  for (const t of terimler) {
+    const grup = esAnlamGrubu(t);
+    for (const x of [t, ...(grup ? [...grup.tr, ...grup.en] : [])]) {
+      const k = katla(x);
+      if (!gorulen.has(k)) {
+        gorulen.add(k);
+        sonuc.push(x);
+      }
+    }
+  }
+  return sonuc;
+}

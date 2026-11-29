@@ -111,3 +111,12 @@ export function eslestir(metin: string, terim: string, kelimeler?: Kelime[]): Es
   }
   return { tur: 'yok', bulunan: null, konumlar: [], neden: `"${terim}" CV'de yok. Yaptıysan, CV'ne bu kelimeyle yaz.` };
 }
+
+/** Terimin yalnız kendisini (eş anlamlısız) birebir ya da ek ayıklayarak arar. */
+export function kendisiBul(kelimeler: Kelime[], terim: string): { tur: 'birebir' | 'ek'; konumlar: Aralik[] } | null {
+  const birebir = birebirBul(kelimeler, terim);
+  if (birebir.length > 0) return { tur: 'birebir', konumlar: birebir };
+  const igne = kelimelere(terim).map(k => kokBul(k.katli));
+  const baslangiclar = diziAra(kelimeler.map(k => kokBul(k.katli)), igne);
+  return baslangiclar.length > 0 ? { tur: 'ek', konumlar: araliklar(kelimeler, baslangiclar, igne.length) } : null;
+}
