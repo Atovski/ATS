@@ -340,3 +340,36 @@ export interface BilgiFarki {
   cv: string;
   aciklama: string;
 }
+
+// ---- Kapı 1 (Görev 11) ----
+
+export type SoruDurumu = 'gecti' | 'takildi' | 'bilgi-eksik';
+
+export interface Kapi1Sorusu {
+  sartId: string;
+  tur: Sart['tur'];
+  soru: string;
+  istenen: string;
+  cevap: string;
+  durum: SoruDurumu;
+  /** İstenene yakın kaldı ("5 yıl isteniyor, sende 4,5"). */
+  yakin: boolean;
+  neden: string;
+  oneri: string;
+  kaynakCumle: string;
+}
+
+export interface Kapi1Gorunum {
+  durum: 'gecti' | 'elendi' | 'bilgi-eksik';
+  sorular: Kapi1Sorusu[];
+  ozet: string;
+}
+
+export interface Kapi1Sonucu {
+  /** LinkedIn eleme soruları: form cevaplarına göre. */
+  formGore: Kapi1Gorunum;
+  /** Şirketin ATS'si aynı kuralı CV'den okuduğu alanlara uygularsa. */
+  cvGore: Kapi1Gorunum;
+  uyumsuzluklar: string[];
+  etiket: 'gercek';
+}
