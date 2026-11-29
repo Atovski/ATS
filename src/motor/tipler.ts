@@ -186,3 +186,35 @@ export interface Bolum {
   baslik: string | null;
   satirlar: OkunanSatir[];
 }
+
+// ---- Deneyim ve aday kaydı (Görev 7) ----
+
+export interface Bosluk {
+  bas: AyYil;
+  bit: AyYil | 'bugun';
+  ay: number;
+  /** 6 aydan uzunsa. */
+  uyari: boolean;
+}
+
+/** ATS'nin veritabanına yazacağı kayıt; her okuyucu için ayrı çıkar. */
+export interface AdayKaydi {
+  okuyucu: Okuyucu;
+  isim: Alan<string>;
+  eposta: Alan<string>;
+  telefon: Alan<string>;
+  sehir: Alan<string>;
+  linkedin: Alan<string>;
+  ozet: Alan<string>;
+  isler: Is[];
+  egitim: Egitim[];
+  beceriler: string[];
+  diller: DilBilgisi[];
+  ehliyet: Alan<{ sinif: string }>;
+  askerlik: Alan<AskerlikDurumu>;
+  bolumler: Bolum[];
+  toplamDeneyimAy: number;
+  bosluklar: Bosluk[];
+  yoneticilik: { ay: number; isler: number[]; ekipBuyuklugu: number | null };
+  metin: string;
+}
