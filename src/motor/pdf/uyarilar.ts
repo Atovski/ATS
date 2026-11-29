@@ -6,6 +6,8 @@ import { katla } from '../metin/katla';
 
 const EN_AZ_KARAKTER = 30;
 const SICRAMA_ESIGI = 0.25;
+/** Akıllı okuyucunun (görünüşe en yakın) sırasına göre ters okunan satır çifti oranı eşiği. */
+const TERSLIK_ESIGI = 0.2;
 const UST_ALT_BANDI = 0.08;
 
 const YAPISIK_DESENLER = [
@@ -37,7 +39,20 @@ function eslesmeler(metin: string, desenler: RegExp[]): string[] {
   return sonuc.sort((a, b) => a.bas - b.bas).map(s => s.metin);
 }
 
-function okumaSirasi(o: OkumaSonucu): Uyari | null {
+/** Satır çiftlerinin ne kadarı akıllı okuyucunun sırasına göre ters okunuyor (0–1). */
+function akilliyaGoreTerslik(o: OkumaSonucu, akilli: OkumaSonucu): number {
+  if (o.okuyucu === 'akilli') return 0;
+  const sira = new Map<number, number>();
+  akilli.satirlar.forEach((s, i) => s.ogeIdleri.forEach(id => sira.set(id, i)));
+  const dizi = o.satirlar.map(s => Math.min(...s.ogeIdleri.map(id => sira.get(id) ?? Infinity))).filter(Number.isFinite);
+  const n = dizi.length;
+  if (n < 4) return 0;
+  let ters = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (dizi[j] < dizi[i]) ters++;
+  return ters / ((n * (n - 1)) / 2);
+}
+
+function okumaSirasi(o: OkumaSonucu, akilli: OkumaSonucu): Uyari | null {
   let ciftler = 0;
   let sicrama = 0;
   for (let i = 1; i < o.satirlar.length; i++) {
@@ -48,12 +63,17 @@ function okumaSirasi(o: OkumaSonucu): Uyari | null {
     const tolerans = 0.5 * Math.max(a.punto ?? 10, b.punto ?? 10);
     if (b.kutu.y + b.kutu.yukseklik > a.kutu.y + a.kutu.yukseklik + tolerans) sicrama++;
   }
-  if (ciftler < 3 || sicrama / ciftler <= SICRAMA_ESIGI) return null;
-  const oran = Math.round((100 * sicrama) / ciftler);
+  const sicramaOrani = ciftler >= 3 ? sicrama / ciftler : 0;
+  const terslik = akilliyaGoreTerslik(o, akilli);
+  if (sicramaOrani <= SICRAMA_ESIGI && terslik <= TERSLIK_ESIGI) return null;
+  const ne =
+    sicramaOrani > SICRAMA_ESIGI
+      ? `${OKUYUCU_ADLARI[o.okuyucu]} sayfada sık sık yukarı sıçrıyor (ardışık satırlarda yukarı sıçrama oranı: %${Math.round(100 * sicramaOrani)}).`
+      : `${OKUYUCU_ADLARI[o.okuyucu]} metni görünüşten farklı sırayla okuyor (akıllı okuyucuya göre ters okunan satır çifti oranı: %${Math.round(100 * terslik)}).`;
   return uyari(
     'okuma-sirasi',
     'uyari',
-    `${OKUYUCU_ADLARI[o.okuyucu]} sayfada sık sık yukarı sıçrıyor (ardışık satırlarda yukarı sıçrama oranı: %${oran}). İlk okuduğu satırlar aşağıda.`,
+    `${ne} İlk okuduğu satırlar aşağıda.`,
     o.satirlar.slice(0, 3).map(s => `${s.no}. ${s.metin}`),
     o.okuyucu,
   );
@@ -143,7 +163,9 @@ export function okumaUyarilari(
   }
   const okuyucular = [basit, satir, akilli].filter((o): o is OkumaSonucu => !!o);
   for (const o of okuyucular) {
-    for (const kontrol of [okumaSirasi, yapisikKelime, etiketKopuk, bozukKarakter]) {
+    const sirali = okumaSirasi(o, akilli);
+    if (sirali) sonuc.push(sirali);
+    for (const kontrol of [yapisikKelime, etiketKopuk, bozukKarakter]) {
       const u = kontrol(o);
       if (u) sonuc.push(u);
     }

@@ -15,6 +15,17 @@ CV'ni yüklersin, LinkedIn'deki ilanı yapıştırırsın, birkaç soruyu cevapl
 | 3. CV açılır | CV açılır ya da şirketin ATS'sine aktarılıp okunur: kelime araması, form alanları. |
 | 4. İlk bakış | İnsan birkaç saniye göz gezdirir. |
 
+## Şu an neler var (1. aşama)
+
+- **Makinenin gözü:** CV'n (PDF ya da DOCX) üç farklı okuyucuyla okunur. Okuma sırası PDF'in üstünde numaralarla görünür; yapışık kelimeler, ters okuma sırası, iki sütun gibi sorunlar uyarı olarak çıkar.
+- **Aday kaydı:** ATS'nin CV'nden çıkaracağı alanlar (isim, iletişim, işler, eğitim, diller) ve her birinin kaynağı.
+- **İlan analizi:** LinkedIn'den yapıştırdığın ilandaki şartlar olmazsa olmaz / artı diye ayrılır; düzeltebilirsin.
+- **Kapı 1, eleme soruları:** Şartlar LinkedIn tarzı sorulara çevrilir; form cevaplarına ve CV'ne göre ayrı ayrı değerlendirilir.
+- **Kapı 3, CV açılır:** Kelime raporu (birebir, eş anlamlı, yok, yanlış eşleşme), ATS'nin dolduracağı form ve tutarlılık kontrolü.
+- **Rapor**, **"Örnekle dene"** (hayali aday ve ilanlar) ve **ATS 101**.
+
+Kapı 2 (başvuran listesinde sıra) ve Kapı 4 (ilk bakış) 2. aşamada geliyor.
+
 ## Gizlilik
 
 - Her şey tarayıcında çalışır. Sunucu yok; **CV'n bu cihazdan çıkmaz.** Analitik, dış font ya da üçüncü parti betik yok.

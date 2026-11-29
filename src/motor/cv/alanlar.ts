@@ -95,7 +95,12 @@ function unvanOlabilir(metin: string): boolean {
 
 function unvanSirketAyir(metin: string): { unvan: string; sirket: string | null } {
   const m = metin.match(/\s+(?:\||at|–|—|-|·|@)\s+/i);
-  if (!m || m.index === undefined) return { unvan: metin, sirket: null };
+  if (!m || m.index === undefined) {
+    // "Unvan, Şirket" biçimi: tek virgül varsa iki parçaya ayır.
+    const parcalar = metin.split(/,\s+/);
+    if (parcalar.length === 2 && parcalar[0].trim() && parcalar[1].trim()) return { unvan: temizle(parcalar[0]), sirket: temizle(parcalar[1]) };
+    return { unvan: metin, sirket: null };
+  }
   return { unvan: temizle(metin.slice(0, m.index)), sirket: temizle(metin.slice(m.index + m[0].length)) || null };
 }
 

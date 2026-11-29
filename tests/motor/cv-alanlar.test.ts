@@ -61,3 +61,8 @@ test('ehliyet, askerlik, derece', () => {
   expect(dereceBul('Yüksek Lisans, İşletme')).toBe('yuksek-lisans');
   expect(dereceBul('Meslek Yüksekokulu, Önlisans')).toBe('on-lisans');
 });
+
+test('virgulle ayrilmis unvan ve sirket', () => {
+  const o = okuma(['EXPERIENCE', 'Service Agent, Örnek Hizmet A.Ş.   Jan 2020 - Present', '• Answered calls']);
+  expect(isleriCikar(o, bolumlereAyir(o.satirlar))[0]).toMatchObject({ unvan: 'Service Agent', sirket: 'Örnek Hizmet A.Ş.' });
+});
