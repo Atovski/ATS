@@ -6,6 +6,12 @@ import { DurumRozeti } from './bilesenler/ortak';
 import { Girdiler } from './ekranlar/Girdiler';
 import { MakineninGozu } from './ekranlar/MakineninGozu';
 import { AdayKaydiEkrani } from './ekranlar/AdayKaydiEkrani';
+import { Rapor } from './ekranlar/Rapor';
+import { Kapi1Ekrani } from './ekranlar/Kapi1Ekrani';
+import { Kapi3Ekrani } from './ekranlar/Kapi3Ekrani';
+import { IlanAnalizi } from './ekranlar/IlanAnalizi';
+import { Bilgiler } from './ekranlar/Bilgiler';
+import { Ats101 } from './ekranlar/Ats101';
 
 function Hazirlaniyor() {
   return (
@@ -19,6 +25,12 @@ export const EKRAN_ICERIKLERI: Partial<Record<EkranAdi, ComponentType>> = {
   girdiler: Girdiler,
   'makinenin-gozu': MakineninGozu,
   'aday-kaydi': AdayKaydiEkrani,
+  rapor: Rapor,
+  kapi1: Kapi1Ekrani,
+  kapi3: Kapi3Ekrani,
+  ilan: IlanAnalizi,
+  bilgiler: Bilgiler,
+  ats101: Ats101,
 };
 
 interface GezintiOgesi {
