@@ -85,7 +85,7 @@ Vitest ortamı `node`. Motor testleri gerçek PDF gerektirdiğinde `ornekler/orn
 
 ## Görevler
 
-### Görev 1: Proje iskeleti, gizlilik korumaları ve yayın hattı
+### Task 1 (Görev 1): Proje iskeleti, gizlilik korumaları ve yayın hattı
 
 **Dosyalar:**
 - Oluştur: `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`, `src/arayuz/Uygulama.tsx` (geçici kabuk), `src/stil.css`, `.gitignore`, `LICENSE`, `README.md`, `scripts/gizlilik-kontrol.mjs`, `.github/workflows/yayin.yml`
@@ -150,7 +150,7 @@ git push -u origin main
 
 Doğrulama: iş akışı yeşil (`gh run watch` arka planda), `curl -s https://atovski.github.io/ATS/` çıktısında "ATS Röntgeni" var.
 
-### Görev 2: Metin çekirdeği (katlama, kelimeler, kök, üç eşleştirici)
+### Task 2 (Görev 2): Metin çekirdeği (katlama, kelimeler, kök, üç eşleştirici)
 
 **Dosyalar:**
 - Oluştur: `src/motor/tipler.ts`, `src/motor/metin/katla.ts`, `src/motor/metin/kok.ts`, `src/motor/metin/eslestir.ts`, `src/motor/metin/hash.ts`, `src/veri/esAnlamlilar.ts`
@@ -215,7 +215,7 @@ test('hash kararli', () => { expect(hash('a')).toBe(hash('a')); expect(hash('a')
 
 - [ ] **Adım 5: Commit.** `git add src/motor src/veri tests && git commit -m "feat(motor): katlama, kök ve üç eşleştirici"`
 
-### Görev 3: Örnek CV üretici ve PDF metin öğeleri
+### Task 3 (Görev 3): Örnek CV üretici ve PDF metin öğeleri
 
 **Dosyalar:**
 - Oluştur: `ornekler/ornekCv.ts`, `scripts/ornekleri-uret.ts`, `src/motor/pdf/cikar.ts`, `tests/yardimci.ts`
@@ -271,7 +271,7 @@ test('metinsiz PDF bos oge listesi verir', async () => {
 
 - [ ] **Adım 7: Commit.** `git status` (public/ornekler/*.pdf görünmemeli), `npm run gizlilik`, `git commit -m "feat(motor): örnek CV üretici ve PDF metin öğeleri"`.
 
-### Görev 4: Üç okuyucu ve okuma uyarıları
+### Task 4 (Görev 4): Üç okuyucu ve okuma uyarıları
 
 **Dosyalar:**
 - Oluştur: `src/motor/pdf/okuyucular.ts`, `src/motor/pdf/uyarilar.ts`, `src/veri/desenler.ts`, `src/veri/metinler.ts`
@@ -348,7 +348,7 @@ test('uyarilar: metin yok, etiket kopuk, bozuk karakter, uzun cv', () => {
 
 - [ ] **Adım 6: Commit.** `git commit -m "feat(motor): üç okuyucu ve metin katmanı uyarıları"`
 
-### Görev 5: DOCX okuma ve tek giriş noktası
+### Task 5 (Görev 5): DOCX okuma ve tek giriş noktası
 
 **Dosyalar:**
 - Oluştur: `src/motor/docx/oku.ts`, `src/motor/cvOku.ts`, `ornekler/ornekDocx.ts`
@@ -388,7 +388,7 @@ test('cvOku: uzantiya gore yonlendirir', async () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): DOCX iki okuma ve cvOku giriş noktası"`
 
-### Görev 6: CV tarihleri, bölümleri ve alanları
+### Task 6 (Görev 6): CV tarihleri, bölümleri ve alanları
 
 **Dosyalar:**
 - Oluştur: `src/motor/cv/tarih.ts`, `src/motor/cv/bolumler.ts`, `src/motor/cv/alanlar.ts`, `src/veri/bolumBasliklari.ts`, `src/veri/aylar.ts`, `src/veri/dilSeviyeleri.ts`, `src/veri/egitim.ts`, `src/veri/sehirler.ts`
@@ -470,7 +470,7 @@ test('ehliyet, askerlik, derece', () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): CV tarihleri, bölümleri ve alanları"`
 
-### Görev 7: Deneyim hesapları ve aday kaydı
+### Task 7 (Görev 7): Deneyim hesapları ve aday kaydı
 
 **Dosyalar:**
 - Oluştur: `src/motor/cv/deneyim.ts`, `src/motor/cv/kayit.ts`
@@ -536,7 +536,7 @@ test('ornek CV: basit kayit ismi SKILLS sanir, isleri bulamaz', async () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): deneyim hesapları ve aday kaydı"`
 
-### Görev 8: İlan üst bilgisi, istatistikler ve açıklama ayıklama
+### Task 8 (Görev 8): İlan üst bilgisi, istatistikler ve açıklama ayıklama
 
 **Dosyalar:**
 - Oluştur: `src/motor/ilan/ustBilgi.ts`, `src/veri/linkedinKaliplari.ts`, `src/veri/ornekIlanlar.ts`
@@ -593,7 +593,7 @@ test('cerceve gurultusu ayiklanir', () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): ilan üst bilgisi, istatistikler ve örnek ilanlar"`
 
-### Görev 9: Şartlar, rol ailesi, anahtar kelimeler ve kullanıcı düzeltmeleri
+### Task 9 (Görev 9): Şartlar, rol ailesi, anahtar kelimeler ve kullanıcı düzeltmeleri
 
 **Dosyalar:**
 - Oluştur: `src/motor/ilan/sartlar.ts`, `src/motor/ilan/kelimeler.ts`, `src/motor/ilan/analiz.ts`, `src/veri/sartKaliplari.ts`, `src/veri/rolAileleri.ts`
@@ -678,7 +678,7 @@ test('kullanici duzeltmeleri ve kararli kimlik', () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): şart çıkarma, rol ailesi ve anahtar kelimeler"`
 
-### Görev 10: Aday bilgileri formu modeli
+### Task 10 (Görev 10): Aday bilgileri formu modeli
 
 **Dosyalar:**
 - Oluştur: `src/motor/bilgiler.ts`
@@ -724,7 +724,7 @@ test('is secimi alan deneyimini yeniden hesaplar', async () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): aday bilgileri formu modeli"`
 
-### Görev 11: Kapı 1 (eleme soruları)
+### Task 11 (Görev 11): Kapı 1 (eleme soruları)
 
 **Dosyalar:**
 - Oluştur: `src/motor/kapilar/kapi1.ts`
@@ -785,7 +785,7 @@ test('yakin deneyim', async () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): Kapı 1 eleme soruları"`
 
-### Görev 12: Kapı 3 (kelime raporu, ATS formu, tutarlılık)
+### Task 12 (Görev 12): Kapı 3 (kelime raporu, ATS formu, tutarlılık)
 
 **Dosyalar:**
 - Oluştur: `src/motor/kapilar/kapi3.ts`
@@ -842,7 +842,7 @@ test('tutarlilik: formda derece var, CV de yok', async () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): Kapı 3 kelime raporu, ATS formu ve tutarlılık"`
 
-### Görev 13: Temel rapor ve uçtan uca akış
+### Task 13 (Görev 13): Temel rapor ve uçtan uca akış
 
 **Dosyalar:**
 - Oluştur: `src/motor/rapor/rapor.ts`, `src/motor/akis.ts`
@@ -893,7 +893,7 @@ test('ayni girdiler ayni sonuc', async () => {
 
 - [ ] **Adım 5: Commit.** `git commit -m "feat(motor): temel rapor ve uçtan uca akış"`
 
-### Görev 14: Arayüz kabuğu, depo, Girdiler ve "Örnekle dene"
+### Task 14 (Görev 14): Arayüz kabuğu, depo, Girdiler ve "Örnekle dene"
 
 **Dosyalar:**
 - Oluştur: `src/arayuz/depo.ts`, `src/arayuz/pdfjsTarayici.ts`, `src/arayuz/ekranlar/Girdiler.tsx`, `src/arayuz/bilesenler/EtiketRozeti.tsx`, `src/arayuz/bilesenler/UyariKutusu.tsx`, `src/arayuz/bilesenler/PerdeArkasi.tsx`, `.claude/launch.json`
@@ -937,7 +937,7 @@ test('cv okuma hatasi Turkce mesaja doner', async () => {
 
 - [ ] **Adım 7: Commit.** `git commit -m "feat(arayuz): kabuk, kalıcı depo, girdiler ve örnekle dene"`
 
-### Görev 15: Makinenin gözü ve Aday kaydı ekranları
+### Task 15 (Görev 15): Makinenin gözü ve Aday kaydı ekranları
 
 **Dosyalar:**
 - Oluştur: `src/arayuz/bilesenler/PdfSayfasi.tsx`, `src/arayuz/ekranlar/MakineninGozu.tsx`, `src/arayuz/ekranlar/AdayKaydiEkrani.tsx`
@@ -953,7 +953,7 @@ test('cv okuma hatasi Turkce mesaja doner', async () => {
 - [ ] **Adım 4: Tarayıcıda doğrula.** Canva benzeri örnekle: Basit sekmesinde "1" numarası sayfanın altında, Akıllı'da ismin yanında; 1. satıra tıklayınca PDF'te ilgili kutu vurgulanır; uyarılarda yapışık kelime örneği "Feb 2026Customer…"; Aday kaydında basit "SKILLS", akıllı "DENİZ ÖRNEK". İki sütunlu örnekte Satır sekmesinde "CONTACT SUMMARY" satırı görünür. Telefon genişliğinde (375 px) PDF ve metin alt alta.
 - [ ] **Adım 5: Commit.** `git commit -m "feat(arayuz): makinenin gözü ve aday kaydı"`
 
-### Görev 16: İlan analizi, Bilgilerin, Kapı 1, Kapı 3, Rapor ve ATS 101
+### Task 16 (Görev 16): İlan analizi, Bilgilerin, Kapı 1, Kapı 3, Rapor ve ATS 101
 
 **Dosyalar:**
 - Oluştur: `src/arayuz/ekranlar/IlanAnalizi.tsx`, `Bilgiler.tsx`, `Kapi1Ekrani.tsx`, `Kapi3Ekrani.tsx`, `Rapor.tsx`, `Ats101.tsx` (hepsi `src/arayuz/ekranlar/` altında)
@@ -970,7 +970,7 @@ test('cv okuma hatasi Turkce mesaja doner', async () => {
 - [ ] **Adım 6: Tarayıcıda doğrula.** Örnekle (canva + musteri-hizmetleri-en): Rapor'da Kapı 1 "Elendin" (İngilizce takıldı, vardiya bilgi eksik). Bilgilerin'de vardiyaya "Evet" → Kapı 1'de vardiya sorusu geçti olur. İlan analizinde İngilizce şartını "artı" yap → Kapı 1 geçti olur ve Kapı 3'teki "1. kapıyı geçseydin" etiketi kalkar. Kapı 3'te bir kelime ekle → ilgili grupta görünür. Okuyucuyu Basit'e çevir → Kapı 3 sayıları değişir. Yazdırma önizlemesinde gezinti görünmez. Konsolda hata yok.
 - [ ] **Adım 7: Commit.** `git commit -m "feat(arayuz): ilan analizi, bilgiler, kapılar, rapor ve ATS 101"`
 
-### Görev 17: Son kontrol, gerçek CV ile yerel test, yayın
+### Task 17 (Görev 17): Son kontrol, gerçek CV ile yerel test, yayın
 
 **Dosyalar:**
 - Değiştir: `README.md` (1. aşamada neler var), gerekirse okuyucu eşikleri
