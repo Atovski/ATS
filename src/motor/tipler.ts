@@ -307,3 +307,36 @@ export interface IlanDuzeltmeleri {
   eklenenKelimeler: string[];
   silinenKelimeler: string[];
 }
+
+// ---- Aday bilgileri formu (Görev 10) ----
+
+/** LinkedIn eleme sorularının cevaplandığı, kişi düzeyindeki bilgiler. */
+export interface AdayBilgileri {
+  toplamDeneyimYil: number | null;
+  /** Alan anahtarı → yıl ve sayılan işler (iş anahtarı → dahil mi). */
+  alanDeneyimi: Record<string, { yil: number | null; isSecimi: Record<string, boolean> }>;
+  yoneticilikYil: number | null;
+  ekipBuyuklugu: number | null;
+  egitim: { derece: EgitimDerecesi | null; devamEdiyor: boolean; bolum: string | null };
+  sehir: string | null;
+  tasinmayaAcik: boolean | null;
+  diller: { dil: string; seviye: CefrSeviye | null }[];
+  askerlik: AskerlikDurumu | null;
+  ehliyet: { sinif: string | null; aktif: boolean | null };
+  linkedinBasligi: string | null;
+  vardiya: boolean | null;
+  haftaSonu: boolean | null;
+  basvuruGunu: number | null;
+}
+
+export type CvBilgileri = AdayBilgileri & {
+  /** Alan anahtarı → CV'den sayılan işlerin anahtarları. */
+  sayilanIsler: Record<string, string[]>;
+};
+
+export interface BilgiFarki {
+  alan: keyof AdayBilgileri;
+  form: string;
+  cv: string;
+  aciklama: string;
+}

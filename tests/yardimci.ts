@@ -4,7 +4,9 @@ import * as pdfjsLegacy from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { cvPdfUret, type CvDuzeni } from '../ornekler/ornekCv';
 import { pdfOgeleriniCikar, type PdfjsKutuphanesi } from '../src/motor/pdf/cikar';
 import { ORNEK_ILANLAR } from '../src/veri/ornekIlanlar';
-import type { MetinOgesi, OkumaSonucu, OkunanSatir, Okuyucu, PdfBelgesi } from '../src/motor/tipler';
+import type { AdayKaydi, MetinOgesi, OkumaSonucu, OkunanSatir, Okuyucu, PdfBelgesi } from '../src/motor/tipler';
+import { akilliOku, basitOku } from '../src/motor/pdf/okuyucular';
+import { adayKaydiOlustur } from '../src/motor/cv/kayit';
 
 export const pdfjs = pdfjsLegacy as unknown as PdfjsKutuphanesi;
 
@@ -54,4 +56,10 @@ export function ilanMetni(id: string): string {
   const ilan = ORNEK_ILANLAR.find(i => i.id === id);
   if (!ilan) throw new Error(`örnek ilan yok: ${id}`);
   return ilan.metin;
+}
+
+/** Canva benzeri örnek CV'nin aday kaydı. */
+export async function ornekKayit(okuyucu: 'basit' | 'akilli' = 'akilli'): Promise<AdayKaydi> {
+  const b = await ornekBelge('canva-benzeri');
+  return adayKaydiOlustur(okuyucu === 'akilli' ? akilliOku(b) : basitOku(b), BUGUN);
 }
