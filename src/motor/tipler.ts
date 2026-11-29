@@ -34,3 +34,31 @@ export interface Aralik {
   bas: number;
   son: number;
 }
+
+// ---- PDF (Görev 3) ----
+
+/** pdf.js'in verdiği bir metin öğesi. Koordinatlar PDF birimi (pt), orijin sol alt köşe. */
+export interface MetinOgesi {
+  /** Dosya (içerik akışı) sırası, belge genelinde 0'dan başlar. */
+  id: number;
+  metin: string;
+  x: number;
+  /** Taban çizgisi. */
+  y: number;
+  genislik: number;
+  yukseklik: number;
+  punto: number;
+  font: string;
+  sayfa: number;
+}
+
+export interface PdfSayfasi {
+  no: number;
+  genislik: number;
+  yukseklik: number;
+  ogeler: MetinOgesi[];
+}
+
+export interface PdfBelgesi {
+  sayfalar: PdfSayfasi[];
+}

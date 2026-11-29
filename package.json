@@ -9,7 +9,10 @@
     "node": ">=24"
   },
   "scripts": {
+    "ornekler": "tsx scripts/ornekleri-uret.ts",
+    "predev": "npm run ornekler",
     "dev": "vite",
+    "prebuild": "npm run ornekler",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
