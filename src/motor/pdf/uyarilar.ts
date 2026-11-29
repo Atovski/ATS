@@ -118,6 +118,15 @@ function tekrarEdenUstAlt(b: PdfBelgesi, akilli: OkumaSonucu): Uyari | null {
 
 const ONEM_SIRASI = { kritik: 0, uyari: 1, bilgi: 2 } as const;
 
+/** Önce kritik, sonra uyarı, sonra bilgi. */
+export function uyarilariSirala(uyarilar: Uyari[]): Uyari[] {
+  return [...uyarilar].sort((x, y) => ONEM_SIRASI[x.onem] - ONEM_SIRASI[y.onem]);
+}
+
+export function docxKayipUyarisi(kayiplar: string[]): Uyari {
+  return uyari('docx-kayip', 'uyari', `Sadece ana metni okuyan ATS ${kayiplar.length} satırı görmez (üst/alt bilgi, metin kutusu ya da tablo).`, kayiplar);
+}
+
 export function okumaUyarilari(
   b: PdfBelgesi | null,
   okumalar: { basit: OkumaSonucu; satir?: OkumaSonucu; akilli: OkumaSonucu },
@@ -147,5 +156,5 @@ export function okumaUyarilari(
     const t = tekrarEdenUstAlt(b, akilli);
     if (t) sonuc.push(t);
   }
-  return sonuc.sort((x, y) => ONEM_SIRASI[x.onem] - ONEM_SIRASI[y.onem]);
+  return uyarilariSirala(sonuc);
 }
