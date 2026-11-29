@@ -621,3 +621,256 @@ textarea {
     border-color: #999;
   }
 }
+
+/* ---- Makinenin gözü: film paneli ---- */
+
+.ekran.genis {
+  max-width: none;
+}
+
+.sekmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--cizgi);
+  margin: 8px 0 8px;
+}
+
+.sekme {
+  font: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 6px 12px;
+  color: var(--soluk);
+  cursor: pointer;
+}
+
+.sekme.secili {
+  color: var(--murekkep);
+  border-bottom-color: var(--vurgu);
+  font-weight: 650;
+}
+
+.iyi-haber {
+  color: var(--gecti);
+}
+
+.uyarilar {
+  margin: 12px 0 16px;
+}
+
+.goz-izgara {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.film {
+  background: var(--film);
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: inset 0 0 0 1px var(--film-cizgi);
+}
+
+.sayfa-secici {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.sayfa-secici button {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--film-yazi);
+  background: none;
+  border: 1px solid var(--film-cizgi);
+  border-radius: 4px;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+
+.sayfa-secici button.secili {
+  border-color: var(--isaret);
+  color: var(--isaret);
+}
+
+.pdf-tuval {
+  position: relative;
+  margin: 0 auto;
+  background: #fff;
+}
+
+.pdf-tuval canvas {
+  display: block;
+  filter: grayscale(0.15) contrast(1.05);
+}
+
+.okuma-kutusu {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  background: rgba(242, 169, 59, 0.08);
+  border: 1px solid rgba(242, 169, 59, 0.55);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.okuma-kutusu.secili {
+  background: rgba(29, 95, 138, 0.18);
+  border: 2px solid var(--vurgu);
+}
+
+.okuma-kutusu .okuma-sirasi {
+  position: absolute;
+  left: -26px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.okuma-sirasi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--isaret);
+  color: #1d1300;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pdf-sayfasi {
+  padding-left: 26px;
+}
+
+.okunan-metin {
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  padding: 14px 14px 6px;
+}
+
+.okunan-satirlar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.okunan-satirlar button {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.92rem;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 4px;
+  cursor: pointer;
+}
+
+.okunan-satirlar button:hover {
+  background: var(--kagit);
+}
+
+.okunan-satirlar button.secili {
+  background: var(--vurgu-acik);
+  box-shadow: inset 3px 0 0 var(--vurgu);
+}
+
+/* ---- Aday kaydı ---- */
+
+.secenek {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.kayit-izgara {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.kayit-izgara.sutun-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kayit-izgara.sutun-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kayit {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 6px 10px;
+  margin: 0 0 12px;
+}
+
+.kayit dt {
+  color: var(--soluk);
+  font-size: 0.9rem;
+}
+
+.kayit dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.alan-degeri {
+  font-weight: 600;
+}
+
+.kaynak {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--soluk);
+}
+
+.kaynak.belirsiz {
+  color: var(--eksik);
+}
+
+.bos-deger {
+  color: var(--takildi);
+  font-style: italic;
+}
+
+.isler,
+.bosluklar,
+.bolumler {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+
+.isler li {
+  margin-bottom: 6px;
+}
+
+.uyarili {
+  color: var(--eksik);
+}
+
+.kayit-sutunu h4 {
+  margin-top: 14px;
+  font-size: 1rem;
+}
+
+@media (max-width: 1000px) {
+  .goz-izgara,
+  .kayit-izgara.sutun-2,
+  .kayit-izgara.sutun-3 {
+    grid-template-columns: 1fr;
+  }
+}

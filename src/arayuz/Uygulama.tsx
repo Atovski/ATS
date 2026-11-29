@@ -4,6 +4,8 @@ import type { EkranAdi } from './depo';
 import type { KapiDurumu } from '../motor/tipler';
 import { DurumRozeti } from './bilesenler/ortak';
 import { Girdiler } from './ekranlar/Girdiler';
+import { MakineninGozu } from './ekranlar/MakineninGozu';
+import { AdayKaydiEkrani } from './ekranlar/AdayKaydiEkrani';
 
 function Hazirlaniyor() {
   return (
@@ -13,7 +15,11 @@ function Hazirlaniyor() {
   );
 }
 
-export const EKRAN_ICERIKLERI: Partial<Record<EkranAdi, ComponentType>> = { girdiler: Girdiler };
+export const EKRAN_ICERIKLERI: Partial<Record<EkranAdi, ComponentType>> = {
+  girdiler: Girdiler,
+  'makinenin-gozu': MakineninGozu,
+  'aday-kaydi': AdayKaydiEkrani,
+};
 
 interface GezintiOgesi {
   id?: EkranAdi;

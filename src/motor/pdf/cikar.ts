@@ -33,7 +33,7 @@ interface PdfjsBelge {
 
 /** Kullandığımız kadarıyla pdf.js. */
 export interface PdfjsKutuphanesi {
-  getDocument(p: { data: Uint8Array; isEvalSupported?: boolean; verbosity?: number }): { promise: Promise<PdfjsBelge>; destroy(): Promise<void> };
+  getDocument(p: { data: Uint8Array; verbosity?: number }): { promise: Promise<PdfjsBelge>; destroy(): Promise<void> };
 }
 
 function metinOgesiMi(x: unknown): x is PdfjsMetinOgesi {
@@ -43,7 +43,7 @@ function metinOgesiMi(x: unknown): x is PdfjsMetinOgesi {
 export async function pdfOgeleriniCikar(veri: Uint8Array, pdfjs: PdfjsKutuphanesi): Promise<PdfBelgesi> {
   if (veri.byteLength === 0) throw new CvOkumaHatasi('bos-dosya');
   // pdf.js veriyi çalışana aktarırken arabelleği boşaltabilir; kopyasını veriyoruz.
-  const yukleme = pdfjs.getDocument({ data: veri.slice(), isEvalSupported: false, verbosity: 0 });
+  const yukleme = pdfjs.getDocument({ data: veri.slice(), verbosity: 0 });
   let belge: PdfjsBelge;
   try {
     belge = await yukleme.promise;
