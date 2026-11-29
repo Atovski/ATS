@@ -420,3 +420,23 @@ export interface Kapi3Sonucu {
   gecseydin: boolean;
   etiket: 'gercek';
 }
+
+// ---- Rapor (Görev 13) ----
+
+export type KapiDurumu = 'gecti' | 'elendi' | 'risk' | 'bilgi-eksik' | 'yakinda';
+
+export interface RaporKapisi {
+  no: 1 | 2 | 3 | 4;
+  ad: string;
+  durum: KapiDurumu;
+  ozet: string;
+  nedenler: { metin: string; etiket: Etiket }[];
+}
+
+export interface Rapor {
+  ilanBasligi: string;
+  kapilar: RaporKapisi[];
+  degistirebileceklerin: { metin: string; etki: string }[];
+  degistiremeyeceklerin: string[];
+  okumaUyarilari: Uyari[];
+}
