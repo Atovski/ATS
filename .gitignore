@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.local
+
+# Kişisel dosyalar (gerçek CV, gerçek ilan metinleri, başvuru listeleri) asla repoya girmez.
+kisisel/
+
+# Örnek PDF'ler betikle üretilir (npm run ornekler).
+public/ornekler/*.pdf
+
+# Yerel araç ayarları
+.claude/
+.superpowers/
