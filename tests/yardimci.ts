@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import * as pdfjsLegacy from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { cvPdfUret, type CvDuzeni } from '../ornekler/ornekCv';
 import { pdfOgeleriniCikar, type PdfjsKutuphanesi } from '../src/motor/pdf/cikar';
-import type { MetinOgesi, PdfBelgesi } from '../src/motor/tipler';
+import type { MetinOgesi, OkumaSonucu, OkunanSatir, Okuyucu, PdfBelgesi } from '../src/motor/tipler';
 
 export const pdfjs = pdfjsLegacy as unknown as PdfjsKutuphanesi;
 
@@ -36,4 +36,14 @@ export function belge(ogeler: MetinOgesi[], sayfaSayisi = 1): PdfBelgesi {
   const sayfalar = Array.from({ length: sayfaSayisi }, (_, i) => ({ no: i + 1, genislik: 595, yukseklik: 842, ogeler: [] as MetinOgesi[] }));
   ogeler.forEach((o, id) => sayfalar[o.sayfa - 1].ogeler.push({ ...o, id }));
   return { sayfalar };
+}
+
+/** Metin satırlarından kutusuz okuma satırları. */
+export function satirlar(metinler: string[]): OkunanSatir[] {
+  return metinler.map((metin, i) => ({ no: i + 1, metin, sayfa: 1, ogeIdleri: [] }));
+}
+
+/** Metin satırlarından kutusuz bir okuma sonucu. */
+export function okuma(metinler: string[], okuyucu: Okuyucu = 'akilli'): OkumaSonucu {
+  return { okuyucu, satirlar: satirlar(metinler), metin: metinler.join('\n'), sayfaSayisi: 1, sutunluSayfalar: [] };
 }

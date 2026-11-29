@@ -118,3 +118,71 @@ export interface Uyari {
   okuyucu?: Okuyucu;
   ornekler: string[];
 }
+
+// ---- CV alanları (Görev 6) ----
+
+export interface AyYil {
+  yil: number;
+  /** 1–12; yalnız yıl yazıyorsa null. */
+  ay: number | null;
+}
+
+export interface TarihAraligi {
+  bas: AyYil;
+  bit: AyYil | 'halen';
+  ham: string;
+}
+
+export interface Is {
+  unvan: string;
+  sirket: string | null;
+  tarih: TarihAraligi | null;
+  maddeler: string[];
+  /** Okumadaki satır numaraları. */
+  satirlar: number[];
+}
+
+export type EgitimDerecesi = 'lise' | 'on-lisans' | 'lisans' | 'yuksek-lisans' | 'doktora';
+
+export interface Egitim {
+  okul: string | null;
+  derece: EgitimDerecesi | null;
+  bolum: string | null;
+  tarih: TarihAraligi | null;
+  devamEdiyor: boolean;
+  ham: string;
+}
+
+export type CefrSeviye = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+
+export interface DilBilgisi {
+  /** Katlanmış Türkçe ad: 'ingilizce', 'turkce'… */
+  dil: string;
+  seviye: CefrSeviye | null;
+  ham: string;
+  belirsiz: boolean;
+  eslemeNotu: string;
+}
+
+export type AskerlikDurumu = 'tamamlandi' | 'muaf' | 'tecilli' | 'yapilmadi' | 'gecerli-degil';
+
+export type BolumTuru =
+  | 'ozet'
+  | 'deneyim'
+  | 'egitim'
+  | 'beceriler'
+  | 'diller'
+  | 'sertifikalar'
+  | 'projeler'
+  | 'basarilar'
+  | 'gonulluluk'
+  | 'referanslar'
+  | 'iletisim'
+  | 'kisisel'
+  | 'ilgi-alanlari';
+
+export interface Bolum {
+  tur: BolumTuru | 'baslangic';
+  baslik: string | null;
+  satirlar: OkunanSatir[];
+}
