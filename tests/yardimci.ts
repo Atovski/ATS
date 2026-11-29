@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import * as pdfjsLegacy from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { cvPdfUret, type CvDuzeni } from '../ornekler/ornekCv';
 import { pdfOgeleriniCikar, type PdfjsKutuphanesi } from '../src/motor/pdf/cikar';
+import { ORNEK_ILANLAR } from '../src/veri/ornekIlanlar';
 import type { MetinOgesi, OkumaSonucu, OkunanSatir, Okuyucu, PdfBelgesi } from '../src/motor/tipler';
 
 export const pdfjs = pdfjsLegacy as unknown as PdfjsKutuphanesi;
@@ -46,4 +47,11 @@ export function satirlar(metinler: string[]): OkunanSatir[] {
 /** Metin satırlarından kutusuz bir okuma sonucu. */
 export function okuma(metinler: string[], okuyucu: Okuyucu = 'akilli'): OkumaSonucu {
   return { okuyucu, satirlar: satirlar(metinler), metin: metinler.join('\n'), sayfaSayisi: 1, sutunluSayfalar: [] };
+}
+
+/** Örnek ilanın metni. */
+export function ilanMetni(id: string): string {
+  const ilan = ORNEK_ILANLAR.find(i => i.id === id);
+  if (!ilan) throw new Error(`örnek ilan yok: ${id}`);
+  return ilan.metin;
 }

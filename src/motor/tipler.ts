@@ -218,3 +218,33 @@ export interface AdayKaydi {
   yoneticilik: { ay: number; isler: number[]; ekipBuyuklugu: number | null };
   metin: string;
 }
+
+// ---- İlan üst bilgisi (Görev 8) ----
+
+export type CalismaModeli = 'ofiste' | 'hibrit' | 'uzaktan';
+
+export type BasvuruSayisi =
+  | { tur: 'kesin'; sayi: number }
+  | { tur: 'fazla'; alt: number }
+  | { tur: 'az'; ust: number }
+  | null;
+
+export interface IlanUstBilgi {
+  unvan: string | null;
+  sirket: string | null;
+  konum: string | null;
+  sehir: string | null;
+  model: CalismaModeli | null;
+  calismaTipi: string | null;
+  kidem: string | null;
+  /** İlan yayınlanalı kaç gün oldu. */
+  yasGun: number | null;
+  basvuru: BasvuruSayisi;
+  kolayBasvuru: boolean;
+}
+
+export interface IlanIstatistik {
+  ad: string;
+  yuzde: number;
+  ham: string;
+}
