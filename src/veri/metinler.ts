@@ -55,3 +55,10 @@ export const UYARI_METINLERI: Record<UyariKodu, { baslik: string; neden: string;
 };
 
 export const OKUYUCU_ADLARI = { basit: 'Basit okuyucu', satir: 'Satır okuyucu', akilli: 'Akıllı okuyucu' } as const;
+
+export const CV_HATA_METINLERI: Record<'bos-dosya' | 'bozuk' | 'parolali' | 'desteklenmiyor', string> = {
+  'bos-dosya': "Dosya boş. CV'nin kaydedilmiş hâlini yükle.",
+  bozuk: 'Dosya açılamadı: bozuk ya da aslında PDF/DOCX değil. CV\'yi yeniden "PDF olarak indir" ile kaydedip tekrar yükle.',
+  parolali: "Bu PDF parolayla korunuyor. ATS'ler de parolalı dosyayı okuyamaz; parolasız bir kopya yükle.",
+  desteklenmiyor: "Bu dosya türü desteklenmiyor. PDF ya da DOCX yükle (eski .doc dosyasını Word'de DOCX olarak kaydedebilirsin).",
+};
