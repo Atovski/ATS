@@ -62,3 +62,59 @@ export interface PdfSayfasi {
 export interface PdfBelgesi {
   sayfalar: PdfSayfasi[];
 }
+
+// ---- Okuyucular ve uyarılar (Görev 4) ----
+
+export interface Kutu {
+  x: number;
+  /** Alt kenar (PDF koordinatı, orijin sol alt). */
+  y: number;
+  genislik: number;
+  yukseklik: number;
+}
+
+export interface OkunanSatir {
+  /** 1'den başlayan okuma sırası. */
+  no: number;
+  metin: string;
+  sayfa: number;
+  /** Satırın PDF'teki kutusu; DOCX satırlarında yok. */
+  kutu?: Kutu;
+  ogeIdleri: number[];
+  punto?: number;
+}
+
+export interface OkumaSonucu {
+  okuyucu: Okuyucu;
+  satirlar: OkunanSatir[];
+  metin: string;
+  sayfaSayisi: number;
+  /** Akıllı okuyucunun sütunlara ayırdığı sayfalar. */
+  sutunluSayfalar: number[];
+}
+
+export type UyariKodu =
+  | 'metin-katmani-yok'
+  | 'okuma-sirasi'
+  | 'yapisik-kelime'
+  | 'etiket-kopuk'
+  | 'iletisim-eksik'
+  | 'bozuk-karakter'
+  | 'iki-sutun'
+  | 'tekrar-eden-ust-alt'
+  | 'uzun-cv'
+  | 'docx-kayip';
+
+export interface Uyari {
+  kod: UyariKodu;
+  onem: 'kritik' | 'uyari' | 'bilgi';
+  baslik: string;
+  /** Bu CV'de ne oldu. */
+  ne: string;
+  /** Neden önemli. */
+  neden: string;
+  /** Ne yapmalı. */
+  oneri: string;
+  okuyucu?: Okuyucu;
+  ornekler: string[];
+}

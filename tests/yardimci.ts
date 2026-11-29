@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import * as pdfjsLegacy from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { cvPdfUret, type CvDuzeni } from '../ornekler/ornekCv';
 import { pdfOgeleriniCikar, type PdfjsKutuphanesi } from '../src/motor/pdf/cikar';
-import type { PdfBelgesi } from '../src/motor/tipler';
+import type { MetinOgesi, PdfBelgesi } from '../src/motor/tipler';
 
 export const pdfjs = pdfjsLegacy as unknown as PdfjsKutuphanesi;
 
@@ -24,4 +24,16 @@ export function ornekBelge(duzen: CvDuzeni): Promise<PdfBelgesi> {
     belgeOnbellegi.set(duzen, belge);
   }
   return belge;
+}
+
+/** Sentetik metin öğesi: genişlik ≈ harf sayısı × punto × 0,5. Kimlikler belge() içinde verilir. */
+export function oge(metin: string, x: number, y: number, punto = 10, sayfa = 1): MetinOgesi {
+  return { id: -1, metin, x, y, genislik: metin.length * punto * 0.5, yukseklik: punto, punto, font: 'f', sayfa };
+}
+
+/** Öğeleri verilen sırayla (dosya sırası) sayfalara dağıtır. A4 boyutu. */
+export function belge(ogeler: MetinOgesi[], sayfaSayisi = 1): PdfBelgesi {
+  const sayfalar = Array.from({ length: sayfaSayisi }, (_, i) => ({ no: i + 1, genislik: 595, yukseklik: 842, ogeler: [] as MetinOgesi[] }));
+  ogeler.forEach((o, id) => sayfalar[o.sayfa - 1].ogeler.push({ ...o, id }));
+  return { sayfalar };
 }
