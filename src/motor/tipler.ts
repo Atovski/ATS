@@ -1,4 +1,5 @@
 // Motorun ortak tipleri. Görevler ilerledikçe bu dosya büyür.
+import type { EslesmeTuru } from './metin/eslestir';
 
 /** Her rakamın ve sonucun yanında gösterilen kaynak etiketi. */
 export type Etiket = 'gercek' | 'simulasyon' | 'varsayim';
@@ -371,5 +372,51 @@ export interface Kapi1Sonucu {
   /** Şirketin ATS'si aynı kuralı CV'den okuduğu alanlara uygularsa. */
   cvGore: Kapi1Gorunum;
   uyumsuzluklar: string[];
+  etiket: 'gercek';
+}
+
+// ---- Kapı 3 (Görev 12) ----
+
+/** Kelime raporu grubu; 'es-anlamli' grubu eş anlamlı, çeviri ve ekli eşleşmeleri toplar. */
+export type KelimeGrubu = 'birebir' | 'es-anlamli' | 'yok' | 'yanlis';
+
+export interface KelimeSatiri {
+  terim: string;
+  agirlik: 1 | 2;
+  tur: EslesmeTuru;
+  grup: KelimeGrubu;
+  bulunan: string | null;
+  konumlar: Aralik[];
+  neden: string;
+  olmazsaOlmaz: boolean;
+}
+
+export interface KelimeRaporu {
+  okuyucu: Okuyucu;
+  satirlar: KelimeSatiri[];
+  ozet: { toplam: number; birebir: number; esAnlamli: number; agirlikliKapsama: number };
+  dilFarki: { ilanDili: 'tr' | 'en'; cvDili: 'tr' | 'en' | 'karisik'; birebirSayisi: number; akilliSayisi: number } | null;
+}
+
+export interface AtsFormAlani {
+  alan: string;
+  basit: string | null;
+  akilli: string | null;
+  sorun: string | null;
+}
+
+export interface Celiski {
+  alan: string;
+  form: string;
+  cv: string;
+  neden: string;
+}
+
+export interface Kapi3Sonucu {
+  rapor: KelimeRaporu;
+  atsFormu: AtsFormAlani[];
+  celiskiler: Celiski[];
+  /** Kapı 1'de elendiyse sonuçlar "1. kapıyı geçseydin" diye gösterilir. */
+  gecseydin: boolean;
   etiket: 'gercek';
 }
