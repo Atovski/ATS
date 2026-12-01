@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import type { OkumaSonucu, Okuyucu } from '../tipler';
 import { CvOkumaHatasi } from '../pdf/cikar';
-import { katla } from '../metin/katla';
+import { kelimelere } from '../metin/katla';
 
 function okumaSonucu(okuyucu: Okuyucu, satirlar: string[]): OkumaSonucu {
   return {
@@ -35,8 +35,23 @@ const temizSatirlar = (metin: string) =>
     .map(s => s.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
 
-/** Word XML'indeki paragrafları satırlara çevirir (DOM gerektirmez, Node'da da çalışır). */
+/**
+ * Word XML'indeki paragrafları satırlara çevirir (DOM gerektirmez, Node'da da çalışır).
+ * Metin kutuları paragrafın içinde iç içe paragraflar olarak durur; önce ayrılıp ayrı satır olarak eklenir.
+ * mc:Fallback (eski Word için VML kopyası) atlanır, yoksa metin kutusu iki kez okunurdu.
+ */
 function xmlSatirlari(xml: string): string[] {
+  const kutular: string[] = [];
+  const govde = xml
+    .replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, '')
+    .replace(/<w:txbxContent\b[^>]*>([\s\S]*?)<\/w:txbxContent>/g, (_, ic: string) => {
+      kutular.push(ic);
+      return '';
+    });
+  return [...paragrafSatirlari(govde), ...kutular.flatMap(paragrafSatirlari)];
+}
+
+function paragrafSatirlari(xml: string): string[] {
   const satirlar: string[] = [];
   for (const p of xml.matchAll(/<w:p[\s>][\s\S]*?<\/w:p>/g)) {
     let metin = '';
@@ -58,7 +73,6 @@ function mammothGirdisi(veri: Uint8Array): { arrayBuffer: ArrayBuffer } {
   return { arrayBuffer: kopya.buffer as ArrayBuffer };
 }
 
-const katliSatir = (s: string) => katla(s).replace(/\s+/g, ' ').trim();
 
 export async function docxOku(veri: Uint8Array): Promise<{ basit: OkumaSonucu; akilli: OkumaSonucu; kayiplar: string[] }> {
   if (veri.byteLength === 0) throw new CvOkumaHatasi('bos-dosya');
@@ -86,7 +100,8 @@ export async function docxOku(veri: Uint8Array): Promise<{ basit: OkumaSonucu; a
     throw new CvOkumaHatasi('bozuk', (hata as Error)?.message);
   }
   const basit = temizSatirlar(basitMetin);
-  const basitKume = new Set(basit.map(katliSatir));
-  const kayiplar = tam.filter(s => !basitKume.has(katliSatir(s)));
+  // Bir satır, kelimelerinin hepsi basit okumada da geçiyorsa kaybolmamıştır (satır bölünmesi farklı olabilir).
+  const basitKelimeler = new Set(kelimelere(basit.join('\n')).map(k => k.katli));
+  const kayiplar = tam.filter(s => kelimelere(s).some(k => !basitKelimeler.has(k.katli)));
   return { basit: okumaSonucu('basit', basit), akilli: okumaSonucu('akilli', tam), kayiplar };
 }

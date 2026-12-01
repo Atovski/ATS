@@ -144,7 +144,7 @@ export function uyarilariSirala(uyarilar: Uyari[]): Uyari[] {
 }
 
 export function docxKayipUyarisi(kayiplar: string[]): Uyari {
-  return uyari('docx-kayip', 'uyari', `Sadece ana metni okuyan ATS ${kayiplar.length} satırı görmez (üst/alt bilgi, metin kutusu ya da tablo).`, kayiplar);
+  return uyari('docx-kayip', 'uyari', `Sadece ana metni okuyan ATS ${kayiplar.length} satırı görmez (üst ya da alt bilgi).`, kayiplar);
 }
 
 export function okumaUyarilari(

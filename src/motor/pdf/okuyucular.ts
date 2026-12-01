@@ -149,6 +149,15 @@ function hizaOrani(sol: MetinOgesi[][], sagSatirlar: MetinOgesi[][]): number {
 
 const yukseklik = (ogeler: MetinOgesi[]) => Math.max(...ogeler.map(ust)) - Math.min(...ogeler.map(alt));
 
+/** Tarih, sayı ya da etiket satırı ("Mar 2022 – Feb 2026", "+90 555…", "Telefon:"). */
+const TABLO_SATIRI = /^[\s\d.,:;/()+%–—-]*$|:\s*$|(?:19|20)\d{2}/;
+
+/** Bir taraf çoğunlukla tarih/sayı/etiketse iki taraf bir tablodur (unvan–tarih, etiket–değer); bölünmez. */
+function tabloGibi(satirlar: MetinOgesi[][]): boolean {
+  const metinler = satirlar.map(s => s.map(o => o.metin).join(' ').trim());
+  return metinler.filter(m => TABLO_SATIRI.test(m)).length >= 0.7 * metinler.length;
+}
+
 /** Özyinelemeli XY kesme. Önce sütun (dikey), yoksa en geniş yatay bant; yaprakta satır okuması. */
 function xyKes(ogeler: MetinOgesi[], sutunBolmesi: (bolge: MetinOgesi[]) => void): MetinOgesi[][] {
   if (ogeler.length === 0) return [];
@@ -162,7 +171,8 @@ function xyKes(ogeler: MetinOgesi[], sutunBolmesi: (bolge: MetinOgesi[]) => void
     const sagTaraf = ogeler.filter(o => o.x >= bosluk.son);
     const solSatirlar = satirlaraAyir(sol);
     const sagSatirlar = satirlaraAyir(sagTaraf);
-    if (solSatirlar.length >= 2 && sagSatirlar.length >= 2 && hizaOrani(solSatirlar, sagSatirlar) < TABLO_HIZA_ORANI) {
+    const tablo = hizaOrani(solSatirlar, sagSatirlar) >= TABLO_HIZA_ORANI && (tabloGibi(solSatirlar) || tabloGibi(sagSatirlar));
+    if (solSatirlar.length >= 2 && sagSatirlar.length >= 2 && !tablo) {
       sutunBolmesi(ogeler);
       return [...xyKes(sol, sutunBolmesi), ...xyKes(sagTaraf, sutunBolmesi)];
     }

@@ -46,6 +46,19 @@ export function tarihAraligiBul(metin: string): { aralik: TarihAraligi; konum: A
     const konum = { bas: harita[a.bas], son: harita[b.son] };
     return { aralik: { bas: a.deger, bit: b.deger, ham: metin.slice(konum.bas, konum.son) }, konum };
   }
+  // Açık uçlu güncel iş: "Mar 2024 –" (satır sonunda tire), "Since March 2024", "Mart 2024'ten beri".
+  for (const a of t) {
+    if (a.deger === 'halen') continue;
+    const once = katli.slice(0, a.bas);
+    const sonra = katli.slice(a.son);
+    const tire = /^\s*(?:-|–|—)\s*$/.test(sonra);
+    const since = once.match(/(since|from)\s*$/);
+    const beri = sonra.match(/^\s*['’]?(?:ten|tan|den|dan)?\s+(?:beri|bu yana|itibaren)/);
+    if (!tire && !since && !beri) continue;
+    const bas = since ? harita[a.bas - since[0].length] : harita[a.bas];
+    const son = tire ? metin.length : beri ? harita[a.son + beri[0].length] : harita[a.son];
+    return { aralik: { bas: a.deger, bit: 'halen', ham: metin.slice(bas, son).trim() }, konum: { bas, son } };
+  }
   return null;
 }
 

@@ -24,7 +24,7 @@ export function Rapor() {
                 Kapı {k.no}: {k.ad} <DurumRozeti durum={k.durum} />
               </h3>
               <p>
-                {k.ozet} {k.durum !== 'yakinda' && <EtiketRozeti etiket="gercek" />}
+                {k.ozet} {k.durum !== 'yakinda' && <EtiketRozeti etiket={k.nedenler.some(n => n.etiket === 'varsayim') ? 'varsayim' : 'gercek'} />}
               </p>
               {k.nedenler.length > 0 && (
                 <ul>

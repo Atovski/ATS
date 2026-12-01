@@ -14,7 +14,7 @@ export const UYGUN_DEGIL = 'Bu ilan şu an sana uygun değil; enerjini şartlar�
 const YAKIN_ONERI = 'Yakın kaldın. Eleme sorusu otomatik çalışır; cevabını değiştirme, benzer ama şartını tuttuğun ilanlara bak.';
 const yilYaz = (y: number) => `${String(y).replace('.', ',')} yıl`;
 
-type Degerlendirme = Pick<Kapi1Sorusu, 'soru' | 'istenen' | 'cevap' | 'durum' | 'yakin' | 'neden'>;
+type Degerlendirme = Pick<Kapi1Sorusu, 'soru' | 'istenen' | 'cevap' | 'durum' | 'yakin' | 'neden'> & { varsayim?: boolean };
 
 function eksik(soru: string, istenen: string, neden: string): Degerlendirme {
   return { soru, istenen, cevap: '—', durum: 'bilgi-eksik', yakin: false, neden };
@@ -54,10 +54,17 @@ function degerlendir(s: Sart, b: AdayBilgileri, ilan: IlanAnalizi): Degerlendirm
       const ad = DIL_ADLARI[s.deger.dil] ?? s.deger.dil;
       const soru = `${ad} seviyeniz nedir?`;
       const istenen = `${s.deger.seviye}${s.deger.seviyeVarsayildi ? ' (varsayım)' : ''}`;
-      const seviye = b.diller.find(d => d.dil === s.deger.dil)?.seviye ?? null;
+      const aday = b.diller.find(d => d.dil === s.deger.dil);
+      const seviye = aday?.seviye ?? null;
       if (!seviye) return eksik(soru, istenen, `${ad} seviyen bilinmiyor.`);
       const fark = SEVIYE_SIRASI.indexOf(seviye) - SEVIYE_SIRASI.indexOf(s.deger.seviye);
-      return { soru, istenen, cevap: seviye, durum: fark >= 0 ? 'gecti' : 'takildi', yakin: fark === -1, neden: `${s.deger.seviye} isteniyor, sende ${seviye}.` };
+      // İlandaki ya da CV'deki seviye bir ifadeden eşlendiyse ("fluent" → C1) eksik seviye kesin eleme sayılmaz.
+      const varsayim = !!s.deger.eslendi || s.deger.seviyeVarsayildi || !!aday?.eslendi;
+      const cevap = `${seviye}${aday?.eslendi ? ' (CV\'deki ifadeden eşlendi)' : ''}`;
+      if (fark < 0 && varsayim) {
+        return { soru, istenen, cevap, durum: 'belirsiz', yakin: fark === -1, varsayim: true, neden: `${s.deger.seviye} isteniyor, sende ${seviye} sayıldı; ikisinden en az biri bir ifadeden yapılan eşleme (varsayım).` };
+      }
+      return { soru, istenen, cevap, durum: fark >= 0 ? 'gecti' : 'takildi', yakin: fark === -1, varsayim, neden: `${s.deger.seviye} isteniyor, sende ${seviye}.` };
     }
     case 'askerlik': {
       const soru = 'Askerlik hizmetinizi tamamladınız mı ya da muaf mısınız?';
@@ -100,7 +107,8 @@ function degerlendir(s: Sart, b: AdayBilgileri, ilan: IlanAnalizi): Degerlendirm
   }
 }
 
-const SAYIM_ADLARI: Record<SoruDurumu, string> = { gecti: 'Geçti', takildi: 'Takıldı', 'bilgi-eksik': 'Bilgi eksik' };
+const SAYIM_ADLARI: Record<SoruDurumu, string> = { gecti: 'Geçti', takildi: 'Takıldı', belirsiz: 'Belirsiz', 'bilgi-eksik': 'Bilgi eksik' };
+const BELIRSIZ_ONERI = 'Seviye bir ifadeden eşlendi. Gerçek seviyeni "Bilgilerin" ekranında seç; CV\'ne de seviyeni (ör. C1) açıkça yaz.';
 
 function gorunum(sartlar: Sart[], b: AdayBilgileri, ilan: IlanAnalizi, kaynak: 'form' | 'cv'): Kapi1Gorunum {
   const sorular: Kapi1Sorusu[] = sartlar.map(s => {
@@ -108,14 +116,16 @@ function gorunum(sartlar: Sart[], b: AdayBilgileri, ilan: IlanAnalizi, kaynak: '
     const oneri =
       d.durum === 'bilgi-eksik'
         ? kaynak === 'form' ? '"Bilgilerin" ekranında bu soruyu cevapla.' : 'Doğruysa CV\'ne açıkça yaz; şirketin ATS\'si bunu CV\'den okur.'
+        : d.durum === 'belirsiz' ? BELIRSIZ_ONERI
         : d.durum === 'takildi' && d.yakin ? YAKIN_ONERI : '';
-    return { sartId: s.id, tur: s.tur, kaynakCumle: s.kaynakCumle, oneri, ...d };
+    return { sartId: s.id, tur: s.tur, kaynakCumle: s.kaynakCumle, oneri, ...d, varsayim: d.varsayim ?? false };
   });
   if (sorular.length === 0) {
     return { durum: 'gecti', sorular, ozet: 'İlanda olmazsa olmaz şart bulunamadı. Gözden kaçan bir şart varsa "İlan analizi" ekranından ekleyebilirsin.' };
   }
-  const durum = sorular.some(x => x.durum === 'takildi') ? 'elendi' : sorular.some(x => x.durum === 'bilgi-eksik') ? 'bilgi-eksik' : 'gecti';
-  const ozet = (['gecti', 'takildi', 'bilgi-eksik'] as SoruDurumu[])
+  const durum = sorular.some(x => x.durum === 'takildi') ? 'elendi' : sorular.some(x => x.durum === 'belirsiz') ? 'risk' : sorular.some(x => x.durum === 'bilgi-eksik') ? 'bilgi-eksik' : 'gecti';
+  const ozet = (['gecti', 'takildi', 'belirsiz', 'bilgi-eksik'] as SoruDurumu[])
+    .filter(d => d !== 'belirsiz' || sorular.some(x => x.durum === 'belirsiz'))
     .map(d => `${SAYIM_ADLARI[d]}: ${sorular.filter(x => x.durum === d).length}`)
     .join(' · ');
   return { durum, sorular, ozet };

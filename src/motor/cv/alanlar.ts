@@ -58,11 +58,12 @@ function ilkEslesme(okuma: OkumaSonucu, desen: RegExp, kural: string): Alan<stri
   return bos();
 }
 
-export function iletisimBul(okuma: OkumaSonucu, bolumler: Bolum[]) {
+/** isimSatiri: isim olarak seçilen satır; şehir orada aranmaz ("MEHMET AYDIN" → şehir Aydın değil). */
+export function iletisimBul(okuma: OkumaSonucu, bolumler: Bolum[], isimSatiri?: number) {
   const iletisimSatirlari = [
     ...(['baslangic', 'iletisim', 'kisisel'] as const).flatMap(t => bolumler.filter(b => b.tur === t).flatMap(b => b.satirlar)),
     ...okuma.satirlar.slice(0, 8),
-  ];
+  ].filter(s => s.no !== isimSatiri);
   let sehir: Alan<string> = bos();
   for (const s of iletisimSatirlari) {
     const bulunan = sehirBul(s.metin);
@@ -248,7 +249,7 @@ export function dilleriCikar(okuma: OkumaSonucu, bolumler: Bolum[]): DilBilgisi[
       if (sonuc.some(x => x.dil === d.dil)) return;
       const parca = metin.slice(d.bas, j + 1 < diller.length ? diller[j + 1].bas : undefined);
       const sev = seviyeEsle(parca.slice(1));
-      sonuc.push({ dil: d.dil, seviye: sev.seviye, ham: parca.trim(), belirsiz: sev.belirsiz, eslemeNotu: sev.not });
+      sonuc.push({ dil: d.dil, seviye: sev.seviye, ham: parca.trim(), belirsiz: sev.belirsiz, dogrudan: sev.dogrudan, eslemeNotu: sev.not });
     });
   });
   return sonuc;

@@ -32,7 +32,7 @@ export function Kapi1Ekrani() {
       </p>
 
       <p className="kapi-ozet">
-        <DurumRozeti durum={g.durum} /> {g.ozet} <EtiketRozeti etiket="gercek" />
+        <DurumRozeti durum={g.durum} /> {g.ozet} <EtiketRozeti etiket={g.sorular.some(q => q.varsayim) ? 'varsayim' : 'gercek'} />
       </p>
 
       {g.sorular.length === 0 ? (
@@ -60,6 +60,7 @@ export function Kapi1Ekrani() {
                   <td>
                     <DurumRozeti durum={q.durum} />
                     {q.yakin && <span className="yakin"> yakın kaldın</span>}
+                    {q.varsayim && <EtiketRozeti etiket="varsayim" />}
                     <span className="kaynak">{q.neden}</span>
                     {q.oneri && <span className="oneri">{q.oneri}</span>}
                   </td>

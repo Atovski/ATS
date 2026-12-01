@@ -55,7 +55,7 @@ export function cvdenBilgiler(k: AdayKaydi, ilan: IlanAnalizi, bugun: Date): CvB
     egitim: { derece: egitim?.derece ?? null, devamEdiyor: egitim?.devamEdiyor ?? false, bolum: egitim?.bolum ?? null },
     sehir: k.sehir.deger,
     tasinmayaAcik: null,
-    diller: k.diller.map(d => ({ dil: d.dil, seviye: d.seviye })),
+    diller: k.diller.map(d => ({ dil: d.dil, seviye: d.seviye, eslendi: d.seviye !== null && !d.dogrudan })),
     askerlik: k.askerlik.deger,
     ehliyet: { sinif: k.ehliyet.deger?.sinif ?? null, aktif: null },
     linkedinBasligi: null,
@@ -81,6 +81,13 @@ export function etkinBilgiler(
     if (anahtar === 'alanDeneyimi' || deger === null || deger === undefined) continue;
     (bilgiler as unknown as Record<string, unknown>)[anahtar] = deger;
   }
+  // İç içe alanlar alan alan birleşir: "aktif kullanıyor" demek CV'deki ehliyet sınıfını silmemeli.
+  bilgiler.ehliyet = { sinif: kullanici.ehliyet?.sinif ?? cv.ehliyet.sinif, aktif: kullanici.ehliyet?.aktif ?? cv.ehliyet.aktif };
+  bilgiler.egitim = {
+    derece: kullanici.egitim?.derece ?? cv.egitim.derece,
+    devamEdiyor: kullanici.egitim?.devamEdiyor ?? cv.egitim.devamEdiyor,
+    bolum: kullanici.egitim?.bolum ?? cv.egitim.bolum,
+  };
   for (const [anahtar, cvAlan] of Object.entries(cv.alanDeneyimi)) {
     const u = kullanici.alanDeneyimi?.[anahtar];
     const isSecimi = { ...cvAlan.isSecimi, ...(u?.isSecimi ?? {}) };

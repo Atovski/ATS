@@ -73,21 +73,32 @@ export function alanDeneyimi(isler: Is[], anahtarlar: string[], bugun: Date): { 
   return { ay: toplamDeneyimAy(sayilanIsler.map(i => isler[i]), bugun), sayilanIsler };
 }
 
-const YONETICI_UNVANI = /(?<![a-z])(lider|leader|lead|supervisor|supervizor|yonetici|manager|mudur|sorumlu|head of)(?![a-z])/;
-const EKIP_KALIPLARI = [/(\d+)\s*kisilik\s*(?:ekip|takim)/, /(?:managed|led|supervised)\s+(?:a\s+)?team\s+of\s+(\d+)/, /team\s+of\s+(\d+)/];
+// Türkçe iyelik ekleri de kabul edilir ("Takım Lideri", "Süpervizörü", "Yöneticisi", "Müdürü").
+// Tek başına "lead" sayılmaz ("Lead Generation Specialist" yönetici değildir).
+const YONETICI_UNVANI = /(?<![a-z])(lider(?:i)?|leader|team lead|shift lead|supervisor|supervizor(?:u)?|yonetici(?:si)?|manager|mudur(?:u)?|sorumlu(?:su)?|head of)(?![a-z])/;
+/** Maddede yönetim fiili olmalı: "Worked in a team of 12" yönetim değildir. */
+const YONETIM_FIILI = /(?<![a-z])(managed|led|supervised|oversaw|yonettim|yonettigim|yonetiyorum|yonetti|liderlik ettim|liderligini yaptim)(?![a-z])/;
+const EKIP_SAYISI = [/team\s+of\s+(\d+)/, /(\d+)\s*kisilik/, /(\d+)\s+(?:agents|people|staff|team members|representatives|employees|kisi|temsilci)/, /(?:managed|led|supervised|oversaw)\s+(?:a\s+)?(\d+)/];
 
 export function yoneticilikDeneyimi(isler: Is[], bugun: Date): AdayKaydi['yoneticilik'] {
   const sayilan: number[] = [];
   let ekipBuyuklugu: number | null = null;
   isler.forEach((is, i) => {
     let ekip: number | null = null;
+    let yonetimMaddesi = false;
     for (const madde of is.maddeler) {
-      for (const kalip of EKIP_KALIPLARI) {
-        const m = katla(madde).match(kalip);
-        if (m) ekip = Math.max(ekip ?? 0, Number(m[1]));
+      const k = katla(madde);
+      if (!YONETIM_FIILI.test(k)) continue;
+      yonetimMaddesi = true;
+      for (const kalip of EKIP_SAYISI) {
+        const m = k.match(kalip);
+        if (m) {
+          ekip = Math.max(ekip ?? 0, Number(m[1]));
+          break;
+        }
       }
     }
-    if (YONETICI_UNVANI.test(katla(is.unvan)) || ekip !== null) {
+    if (YONETICI_UNVANI.test(katla(is.unvan)) || yonetimMaddesi) {
       sayilan.push(i);
       if (ekip !== null) ekipBuyuklugu = Math.max(ekipBuyuklugu ?? 0, ekip);
     }

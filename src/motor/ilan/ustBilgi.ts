@@ -40,6 +40,22 @@ export function metinDili(metin: string): 'tr' | 'en' | 'karisik' {
   return oran >= 0.65 ? 'tr' : oran <= 0.35 ? 'en' : 'karisik';
 }
 
+const SIRKET_BASLIGI = /^(about the company|şirket hakkında)$/i;
+const SIRKET_KARTI = /(followers|employees|takipçi|çalışan|on linkedin|^follow$|^takip et$)/i;
+
+/** Açıklamanın bittiği satır. "About the company" yalnız ardından şirket kartı geliyorsa sondur; yoksa ilanın kendi başlığıdır. */
+function aciklamaSonu(govde: string[]): number {
+  for (let i = 0; i < govde.length; i++) {
+    if (!ACIKLAMA_SONU.test(govde[i])) continue;
+    if (SIRKET_BASLIGI.test(govde[i])) {
+      const sonraki = govde.slice(i + 1).filter(Boolean).slice(0, 4);
+      if (!sonraki.some(s => SIRKET_KARTI.test(s))) continue;
+    }
+    return i;
+  }
+  return -1;
+}
+
 const META = /(\bago\b|önce|\d[\d,.]*\s+applicants?|among the first|başvuru)/i;
 const sayi = (s: string) => Number(s.replace(/[,.]/g, ''));
 
@@ -99,7 +115,7 @@ export function ustBilgiAyristir(metin: string): { ust: IlanUstBilgi; istatistik
   const ustMetin = ustKisim.join('\n');
   const model: CalismaModeli | null = MODEL_KALIPLARI.find(k => ustKisim.some(s => !s.includes('·') && k.desen.test(s)))?.model ?? null;
   const govde = basIdx >= 0 ? satirlar.slice(basIdx + 1) : satirlar;
-  const sonIdx = govde.findIndex(s => ACIKLAMA_SONU.test(s));
+  const sonIdx = aciklamaSonu(govde);
   const aciklama = (sonIdx >= 0 ? govde.slice(0, sonIdx) : govde)
     .filter(cercevesiz)
     .join('\n')

@@ -40,12 +40,19 @@ export function raporOlustur(p: { ilan: IlanAnalizi; kapi1: Kapi1Sonucu; kapi3: 
     ozet:
       form.durum === 'elendi'
         ? 'Elendin: olmazsa olmaz bir soruya takıldın. Başvurun "şartları karşılamıyor" grubuna düşer.'
+        : form.durum === 'risk'
+          ? `Sonuç belirsiz: bir eleme sorusu, ifadelerden eşlenen dil seviyesine (varsayım) dayanıyor.${form.sorular.some(s => s.durum === 'bilgi-eksik') ? ' Ayrıca bazı soruların cevabı eksik.' : ''}`
         : form.durum === 'bilgi-eksik'
           ? 'Bazı soruların cevabı eksik; "Bilgilerin" ekranından tamamla.'
           : form.sorular.length === 0
             ? 'İlanda olmazsa olmaz şart bulunamadı.'
             : 'Bütün eleme sorularını geçiyorsun.',
-    nedenler: form.sorular.filter(s => s.durum !== 'gecti').map(s => ({ metin: `${buyukBasla(konu(s, sartBul(s.sartId)))}: ${s.neden}`, etiket: 'gercek' as const })),
+    nedenler: form.sorular
+      .filter(s => s.durum !== 'gecti')
+      .map(s => ({
+        metin: `${buyukBasla(konu(s, sartBul(s.sartId)))}: ${s.neden}`,
+        etiket: s.varsayim || sartBul(s.sartId)?.kural.includes('varsayılan') ? ('varsayim' as const) : ('gercek' as const),
+      })),
   };
   const k2: RaporKapisi = { no: 2, ad: 'Başvuran listesi', durum: 'yakinda', ozet: 'Bu kapı 2. aşamada geliyor.', nedenler: [] };
 
@@ -72,6 +79,9 @@ export function raporOlustur(p: { ilan: IlanAnalizi; kapi1: Kapi1Sonucu; kapi3: 
   const degistirebileceklerin: Rapor['degistirebileceklerin'] = [];
   if (eksikler.length > 0) {
     degistirebileceklerin.push({ metin: `Yaptıysan CV'ne bu kelimelerle yaz: ${eksikler.slice(0, 5).map(s => s.terim).join(', ')}.`, etki: 'Kapı 3: kelime eşleşmesi (Kapı 2\'de beceri eşleşmesi)' });
+  }
+  for (const s of form.sorular.filter(x => x.durum === 'belirsiz')) {
+    degistirebileceklerin.push({ metin: `${buyukBasla(konu(s, sartBul(s.sartId)))}: ${s.neden} Gerçek seviyeni "Bilgilerin" ekranında seç; CV'ne de seviyeni (ör. C1) açıkça yaz.`, etki: 'Kapı 1: eleme sorusu' });
   }
   for (const s of form.sorular.filter(x => x.durum === 'bilgi-eksik')) {
     degistirebileceklerin.push({ metin: `Formda cevapla: ${konu(s, sartBul(s.sartId))} (${s.soru})`, etki: 'Kapı 1: eleme sorusu' });

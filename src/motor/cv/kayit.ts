@@ -6,11 +6,12 @@ import { bosluklar, toplamDeneyimAy, yoneticilikDeneyimi } from './deneyim';
 
 export function adayKaydiOlustur(okuma: OkumaSonucu, bugun: Date): AdayKaydi {
   const bolumler = bolumlereAyir(okuma.satirlar);
-  const iletisim = iletisimBul(okuma, bolumler);
+  const isim = isimBul(okuma, bolumler);
+  const iletisim = iletisimBul(okuma, bolumler, isim.kaynak?.satirlar[0]);
   const isler = isleriCikar(okuma, bolumler);
   return {
     okuyucu: okuma.okuyucu,
-    isim: isimBul(okuma, bolumler),
+    isim,
     eposta: iletisim.eposta,
     telefon: iletisim.telefon,
     sehir: iletisim.sehir,

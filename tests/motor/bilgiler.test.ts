@@ -11,7 +11,7 @@ test('CV den varsayilanlar', async () => {
   expect(cv.alanDeneyimi[anahtar].yil).toBe(6.4);
   expect(cv.sayilanIsler[anahtar]).toHaveLength(2);
   expect(cv).toMatchObject({ yoneticilikYil: 0, sehir: 'İstanbul', askerlik: null, basvuruGunu: 7, egitim: { derece: 'lisans' } });
-  expect(cv.diller).toContainEqual({ dil: 'ingilizce', seviye: 'B2' });
+  expect(cv.diller).toContainEqual({ dil: 'ingilizce', seviye: 'B2', eslendi: true });
 });
 
 test('kullanici girdisi kazanir, fark isaretlenir', async () => {

@@ -11,7 +11,7 @@ const SEKMELER_PDF: { id: Okuyucu; ad: string; aciklama: string }[] = [
 ];
 
 const SEKMELER_DOCX: { id: Okuyucu; ad: string; aciklama: string }[] = [
-  { id: 'basit', ad: 'Basit okuma', aciklama: 'Sadece ana metni okur; üst/alt bilgi ve metin kutuları dışarıda kalır.' },
+  { id: 'basit', ad: 'Basit okuma', aciklama: 'Sadece ana metni okur; üst ve alt bilgi dışarıda kalır.' },
   { id: 'akilli', ad: 'Tam okuma', aciklama: 'Belgenin bütün XML\'ini okur: üst/alt bilgi, metin kutuları, tablolar dahil.' },
 ];
 

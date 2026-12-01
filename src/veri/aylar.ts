@@ -12,4 +12,4 @@ export const AYLAR: Record<string, number> = {
 /** Uzun adlar önce gelsin diye sıralı (düzenli ifadede "mart" "mar"dan önce denenir). */
 export const AY_ADLARI = Object.keys(AYLAR).sort((a, b) => b.length - a.length);
 
-export const DEVAM_IFADELERI = ['devam ediyor', 'gunumuz', 'su an', 'suan', 'halen', 'hala', 'present', 'current', 'ongoing', 'today', 'now'];
+export const DEVAM_IFADELERI = ['devam ediyor', 'devam', 'gunumuze', 'gunumuz', 'su an', 'suan', 'halen', 'hala', 'present', 'current', 'ongoing', 'to date', 'today', 'now'];

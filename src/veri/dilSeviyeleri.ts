@@ -88,23 +88,64 @@ const SEVIYE_IFADELERI: { ifade: string; seviye: CefrSeviye; belirsiz?: boolean 
 const kelimeDeseni = (ifade: string) => new RegExp(`(?<![a-z])${ifade.replace(/ /g, '\\s+')}(?![a-z])`);
 const DESENLER = SEVIYE_IFADELERI.map(s => ({ ...s, desen: kelimeDeseni(s.ifade) }));
 
-export function seviyeEsle(ifade: string): { seviye: CefrSeviye | null; belirsiz: boolean; not: string } {
+export interface SeviyeIfadesi {
+  /** Katlanmış metindeki konum. */
+  bas: number;
+  son: number;
+  seviye: CefrSeviye;
+  belirsiz: boolean;
+  /** CEFR seviyesi (B2, C1…) doğrudan yazıyorsa true; bir ifadeden eşlendiyse (fluent → C1) false. */
+  dogrudan: boolean;
+  not: string;
+}
+
+const CEFR = /(?<![a-z0-9])([abc])([12])(?![0-9])/g;
+
+/** Metindeki bütün seviye ifadeleri, konumlarıyla (aynı yeri kaplayan daha kısa ifadeler atlanır). */
+export function seviyeIfadeleriniBul(ifade: string): SeviyeIfadesi[] {
+  const k = katla(ifade).replace(/[-_/]/g, ' ');
+  const sonuc: SeviyeIfadesi[] = [];
+  const dolu = (bas: number, son: number) => sonuc.some(x => bas < x.son && son > x.bas);
+  for (const m of k.matchAll(CEFR)) {
+    const seviye = `${m[1].toUpperCase()}${m[2]}` as CefrSeviye;
+    sonuc.push({ bas: m.index, son: m.index + m[0].length, seviye, belirsiz: false, dogrudan: true, not: `"${seviye}" seviyesi doğrudan yazıyor.` });
+  }
+  for (const s of DESENLER) {
+    for (const m of k.matchAll(new RegExp(s.desen.source, 'g'))) {
+      const bas = m.index;
+      const son = bas + m[0].length;
+      if (dolu(bas, son)) continue;
+      sonuc.push({
+        bas,
+        son,
+        seviye: s.seviye,
+        belirsiz: !!s.belirsiz,
+        dogrudan: false,
+        not: s.belirsiz ? `"${s.ifade}" belirsiz bir ifade. ${BELIRSIZ_NOT}` : `"${s.ifade}" ifadesi ${s.seviye} sayıldı (varsayım).`,
+      });
+    }
+  }
+  return sonuc.sort((a, b) => a.bas - b.bas);
+}
+
+export function seviyeEsle(ifade: string): { seviye: CefrSeviye | null; belirsiz: boolean; dogrudan: boolean; not: string } {
   const k = katla(ifade).replace(/[-_/]+/g, ' ');
   const cefr = k.match(/(?<![a-z0-9])([abc])([12])(?![0-9])/);
   if (cefr) {
     const seviye = `${cefr[1].toUpperCase()}${cefr[2]}` as CefrSeviye;
-    return { seviye, belirsiz: false, not: `"${seviye}" seviyesi doğrudan yazıyor.` };
+    return { seviye, belirsiz: false, dogrudan: true, not: `"${seviye}" seviyesi doğrudan yazıyor.` };
   }
   for (const s of DESENLER) {
     if (s.desen.test(k)) {
       return {
         seviye: s.seviye,
         belirsiz: !!s.belirsiz,
+        dogrudan: false,
         not: s.belirsiz ? `"${s.ifade}" belirsiz bir ifade. ${BELIRSIZ_NOT}` : `"${s.ifade}" ifadesi ${s.seviye} sayıldı (varsayım).`,
       };
     }
   }
-  return { seviye: null, belirsiz: false, not: '' };
+  return { seviye: null, belirsiz: false, dogrudan: false, not: '' };
 }
 
 /** Metinde geçen dillerin katlanmış Türkçe adları, geçiş sırasıyla. */

@@ -103,7 +103,8 @@ Neler Sunuyoruz
 
 Show more
 About the company
-Örnek Çağrı Merkezi A.Ş.`;
+Örnek Çağrı Merkezi A.Ş.
+8,500 followers`;
 
 const dijitalPazarlamaEn = `Hayali Medya Ltd.
 Digital Marketing Specialist
@@ -131,7 +132,8 @@ What you'll need
 
 Set alert for similar jobs
 About the company
-Hayali Medya Ltd.`;
+Hayali Medya Ltd.
+2,100 followers`;
 
 const satisTr = `Satış Temsilcisi
 

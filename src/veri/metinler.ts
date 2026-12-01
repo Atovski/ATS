@@ -49,8 +49,8 @@ export const UYARI_METINLERI: Record<UyariKodu, { baslik: string; neden: string;
   },
   'docx-kayip': {
     baslik: 'Bazı ATS\'lerde kaybolan metin',
-    neden: 'Üst/alt bilgi, metin kutusu ya da tablodaki metni sadece ana metni okuyan ATS\'ler görmez.',
-    oneri: 'İletişim bilgileri gibi önemli metinleri üst bilgiden ve metin kutularından çıkarıp ana metne yaz.',
+    neden: 'Üst ve alt bilgideki metni sadece ana metni okuyan ATS\'ler görmez.',
+    oneri: 'İletişim bilgileri gibi önemli metinleri üst ve alt bilgiden çıkarıp ana metne yaz.',
   },
 };
 

@@ -25,6 +25,7 @@ const DURUMLAR: Record<KapiDurumu | SoruDurumu, { simge: string; ad: string; sin
   takildi: { simge: '✕', ad: 'Takıldı', sinif: 'takildi' },
   risk: { simge: '!', ad: 'Risk', sinif: 'eksik' },
   'bilgi-eksik': { simge: '?', ad: 'Bilgi eksik', sinif: 'eksik' },
+  belirsiz: { simge: '!', ad: 'Belirsiz', sinif: 'eksik' },
   yakinda: { simge: '…', ad: '2. aşamada', sinif: 'yakinda' },
 };
 

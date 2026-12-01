@@ -162,6 +162,8 @@ export interface DilBilgisi {
   seviye: CefrSeviye | null;
   ham: string;
   belirsiz: boolean;
+  /** CEFR seviyesi doğrudan yazıyorsa true. */
+  dogrudan: boolean;
   eslemeNotu: string;
 }
 
@@ -270,7 +272,7 @@ export type Sart = SartOrtak &
     | { tur: 'deneyim'; deger: { minYil: number; alan: string | null; alanHam: string | null } }
     | { tur: 'yoneticilik'; deger: { minYil: number | null } }
     | { tur: 'egitim'; deger: { derece: EgitimDerecesi } }
-    | { tur: 'dil'; deger: { dil: string; seviye: CefrSeviye; seviyeVarsayildi: boolean } }
+    | { tur: 'dil'; deger: { dil: string; seviye: CefrSeviye; seviyeVarsayildi: boolean; eslendi?: boolean } }
     | { tur: 'askerlik'; deger: { tecilKabul: boolean } }
     | { tur: 'ehliyet'; deger: { sinif: string } }
     | { tur: 'konum'; deger: { sehir: string | null } }
@@ -321,7 +323,8 @@ export interface AdayBilgileri {
   egitim: { derece: EgitimDerecesi | null; devamEdiyor: boolean; bolum: string | null };
   sehir: string | null;
   tasinmayaAcik: boolean | null;
-  diller: { dil: string; seviye: CefrSeviye | null }[];
+  /** eslendi: seviye bir ifadeden eşlendi (varsayım); kullanıcının kendi seçtiği seviyede yok. */
+  diller: { dil: string; seviye: CefrSeviye | null; eslendi?: boolean }[];
   askerlik: AskerlikDurumu | null;
   ehliyet: { sinif: string | null; aktif: boolean | null };
   linkedinBasligi: string | null;
@@ -344,7 +347,8 @@ export interface BilgiFarki {
 
 // ---- Kapı 1 (Görev 11) ----
 
-export type SoruDurumu = 'gecti' | 'takildi' | 'bilgi-eksik';
+/** belirsiz: sonuç, bir ifadeden eşlenen dil seviyesine (varsayım) dayanıyor. */
+export type SoruDurumu = 'gecti' | 'takildi' | 'belirsiz' | 'bilgi-eksik';
 
 export interface Kapi1Sorusu {
   sartId: string;
@@ -355,13 +359,15 @@ export interface Kapi1Sorusu {
   durum: SoruDurumu;
   /** İstenene yakın kaldı ("5 yıl isteniyor, sende 4,5"). */
   yakin: boolean;
+  /** Karar bir varsayıma (seviye eşlemesi) dayanıyor. */
+  varsayim: boolean;
   neden: string;
   oneri: string;
   kaynakCumle: string;
 }
 
 export interface Kapi1Gorunum {
-  durum: 'gecti' | 'elendi' | 'bilgi-eksik';
+  durum: 'gecti' | 'elendi' | 'risk' | 'bilgi-eksik';
   sorular: Kapi1Sorusu[];
   ozet: string;
 }

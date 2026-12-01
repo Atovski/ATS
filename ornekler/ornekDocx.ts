@@ -8,7 +8,12 @@ const kacis = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').repl
 const paragraflar = (satirlar: string[]) =>
   satirlar.map(s => `<w:p><w:r><w:t xml:space="preserve">${kacis(s)}</w:t></w:r></w:p>`).join('');
 
-export async function docxUret(p: { govde: string[]; ustBilgi?: string[] }): Promise<Uint8Array> {
+const EK_ADALAR =
+  'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:v="urn:schemas-microsoft-com:vml" ' +
+  'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" mc:Ignorable="wps"';
+
+/** govdeXml: gövde paragraflarından sonra olduğu gibi eklenen ham Word XML'i (ör. metin kutusu). */
+export async function docxUret(p: { govde: string[]; ustBilgi?: string[]; govdeXml?: string }): Promise<Uint8Array> {
   const zip = new JSZip();
   const ustVar = !!p.ustBilgi?.length;
   zip.file(
@@ -37,8 +42,9 @@ export async function docxUret(p: { govde: string[]; ustBilgi?: string[] }): Pro
   );
   zip.file(
     'word/document.xml',
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}" xmlns:r="${R}"><w:body>` +
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}" xmlns:r="${R}" ${EK_ADALAR}><w:body>` +
       paragraflar(p.govde) +
+      (p.govdeXml ?? '') +
       `<w:sectPr>${ustVar ? '<w:headerReference w:type="default" r:id="rId1"/>' : ''}</w:sectPr></w:body></w:document>`,
   );
   if (ustVar) {

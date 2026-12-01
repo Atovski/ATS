@@ -22,9 +22,9 @@ test('takim lideri: yoneticilik takildi, askerlik bilgi eksik', async () => {
   expect(soru(g, 'dil').durum).toBe('gecti');
 });
 
-test('dil bir seviye alti: takildi ama yakin', async () => {
+test('dil bir seviye alti ve seviyeler ifadelerden eslendi: belirsiz, yakin', async () => {
   const { ilan, bilgiler, cv } = await hazirla('musteri-hizmetleri-en');
-  expect(soru(kapi1(ilan, bilgiler, cv).formGore, 'dil')).toMatchObject({ durum: 'takildi', yakin: true });
+  expect(soru(kapi1(ilan, bilgiler, cv).formGore, 'dil')).toMatchObject({ durum: 'belirsiz', yakin: true, varsayim: true });
 });
 
 test('tecil kabul edilirse tecilli gecer', async () => {

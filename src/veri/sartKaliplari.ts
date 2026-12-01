@@ -13,7 +13,10 @@ export const ILAN_BOLUMLERI: { tip: BolumTipi; guc: SartGucu | null; basliklar: 
     basliklar: [
       'requirements', 'qualifications', 'what you ll need', 'what you need', 'who you are', 'what we re looking for', 'what we are looking for', 'what we look for',
       'skills and qualifications', 'requirements and qualifications', 'your profile', 'about you', 'job requirements', 'key requirements',
+      'what you bring', 'what you ll bring', 'what you will bring', 'you bring', 'what we expect', 'what we expect from you', 'qualifications skills',
+      'skills qualifications', 'required skills', 'requirements qualifications', 'who we re looking for', 'who we are looking for', 'ideal candidate',
       'aranan nitelikler', 'genel nitelikler', 'nitelikler', 'aranan ozellikler', 'adayda aranan nitelikler', 'aradigimiz nitelikler', 'beklentilerimiz', 'gereksinimler', 'is gereksinimleri',
+      'sizden beklentilerimiz', 'sizden beklediklerimiz', 'aradigimiz ozellikler', 'aradigimiz yetkinlikler', 'aranan yetkinlikler', 'adaylarda aradigimiz ozellikler', 'adaylarda aranan nitelikler',
     ],
   },
   {
@@ -24,7 +27,14 @@ export const ILAN_BOLUMLERI: { tip: BolumTipi; guc: SartGucu | null; basliklar: 
       'sorumluluklar', 'is tanimi', 'gorev tanimi', 'gorevler', 'temel sorumluluklar', 'is tanimi ve sorumluluklar', 'gorev ve sorumluluklar', 'neler yapacaksin',
     ],
   },
-  { tip: 'yan-hak', guc: null, basliklar: ['what we offer', 'benefits', 'perks', 'why join us', 'we offer', 'yan haklar', 'neler sunuyoruz', 'sunduklarimiz', 'sagladigimiz imkanlar', 'size sunduklarimiz'] },
+  {
+    tip: 'yan-hak',
+    guc: null,
+    basliklar: [
+      'what we offer', 'benefits', 'perks', 'why join us', 'we offer', 'what s in it for you', 'why us', 'perks benefits', 'benefits perks', 'we provide',
+      'yan haklar', 'yan haklarimiz', 'neler sunuyoruz', 'size neler sunuyoruz', 'sizi neler bekliyor', 'sunduklarimiz', 'sagladigimiz imkanlar', 'size sunduklarimiz', 'neden biz',
+    ],
+  },
 ];
 
 export const OLMAZSA_ISARETLERI = /(?<![a-z])(required|requirement|must|minimum|min\.?|at least|essential|mandatory|en az|sart|zorunlu|olmazsa olmaz)(?![a-z])/;
@@ -38,7 +48,7 @@ export const SAYI_DEGERI: Record<string, number> = {
 
 /** "2+ years", "3-5 yıl", "at least two years", "5 yıllık". 1: sayı, 2: (varsa) üst sınır. */
 export const YIL_KALIBI = new RegExp(
-  `(?<![\\da-z])(\\d{1,2}|${SAYI_KELIMELERI})\\s*(?:\\+|plus)?\\s*(?:(?:-|–|—|to|ila|ile)\\s*(\\d{1,2})\\s*\\+?\\s*)?(?:years?|yrs?|yil(?:lik|dir)?|sene(?:lik)?)(?![a-z])`,
+  `(?<![\\da-z])(\\d{1,2}|${SAYI_KELIMELERI})\\s*(?:\\+|plus)?\\s*(?:(?:-|–|—|to|ila|ile)\\s*(\\d{1,2})\\s*\\+?\\s*)?-?\\s*(?:years?|yrs?|yil(?:lik|dir|dan|in|i|a)?|sene(?:lik|den)?)(?![a-z])`,
   'g',
 );
 
@@ -58,3 +68,12 @@ export const KONUM_KALIBI = /(ikamet|based in|located in|live in|living in|resid
 
 export const VARDIYA_KALIBI = /(vardiya|shift|rotational|rotating|night work|gece calis|24\/7)/;
 export const HAFTA_SONU_KALIBI = /(hafta sonu|haftasonu|weekend)/;
+
+/** Olumsuz çalışma düzeni ("No weekend work", "Hafta sonu izinli"): şart sayılmaz. */
+export const OLUMSUZ_DUZEN =
+  /(?:no|not|without|never|zero)\s+(?:\w+\s+){0,2}?(?:weekend|shift)|(?:weekends?|shifts?)\s+(?:off|free)|(?:hafta ?sonu|vardiya)\w*\s+(?:\w+\s+)?(?:yok|izinli|tatil|olmayan|degil)|vardiyasiz/;
+
+/** Şirketin kendini anlattığı cümle ("15 yıllık tecrübemizle", "a company with 15 years of experience"). */
+export const SIRKET_KENDI = /(?<![a-z])(we|our|company|founded|sirketimiz|firmamiz|kurulusumuz|kurulan|deneyimimiz|tecrubemiz|deneyimimizle|tecrubemizle|deneyimiyle|tecrubesiyle)(?![a-z])/;
+/** Adaya seslenen cümle: şirket kelimesi geçse de şarttır. */
+export const ADAYA_SESLENIS = /(?<![a-z])(you|your|candidate|candidates|aday|adaylar|adaylarda|siz|sizden)(?![a-z])/;

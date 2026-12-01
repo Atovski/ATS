@@ -17,11 +17,14 @@ import {
   VARDIYA_KALIBI,
   YIL_KALIBI,
   YONETIM_KALIBI,
+  OLUMSUZ_DUZEN,
+  SIRKET_KENDI,
+  ADAYA_SESLENIS,
   type BolumTipi,
 } from '../../veri/sartKaliplari';
 import { KISISEL_BECERILER, ROL_AILELERI } from '../../veri/rolAileleri';
 import { DERECE_ADLARI, DERECE_SIRASI, dereceleriBul } from '../../veri/egitim';
-import { dilleriBul, seviyeEsle } from '../../veri/dilSeviyeleri';
+import { dilleriBul, seviyeIfadeleriniBul } from '../../veri/dilSeviyeleri';
 import { sehirBul } from '../../veri/sehirler';
 import { esAnlamGrubu, genislet } from '../../veri/esAnlamlilar';
 import { katla, kelimelere } from '../metin/katla';
@@ -67,12 +70,22 @@ export function cumlelereBol(aciklama: string): Cumle[] {
   let bolumGucu: SartGucu | null = null;
   let bolumBasligi: string | null = null;
   for (const ham of aciklama.split('\n')) {
+    const maddeli = /^\s*[•\-–—*▪●◦‣·]/.test(ham);
     let satir = ham.replace(/^[\s•\-–—*▪●◦‣·]+/, '').trim();
     if (!satir) continue;
     const baslik = ilanBolumBasligi(satir);
     if (baslik) {
       ({ tip: bolum, guc: bolumGucu } = baslik);
       bolumBasligi = satir.replace(/[:：]\s*$/, '');
+      continue;
+    }
+    // Tanınmayan başlık gibi görünen satır ("Neden biz?", "Ekibimiz:") önceki bölümü devralmasın:
+    // soru işaretiyle bitiyorsa her zaman, iki noktayla bitiyorsa şart bölümünün dışındayken genel bölüme geçilir.
+    const kisa = satir.split(/\s+/).length <= 8;
+    if (!maddeli && kisa && (/\?$/.test(satir) || (/[:：]$/.test(satir) && bolum !== 'sart'))) {
+      bolum = 'genel';
+      bolumGucu = null;
+      bolumBasligi = satir.replace(/[:：?]\s*$/, '');
       continue;
     }
     const satirIci = satir.match(/^([^:]{3,40}):\s*(.+)$/);
@@ -161,15 +174,21 @@ export function sartlariCikar(cumleler: Cumle[], ust: IlanUstBilgi): Sart[] {
     const yillar = [...k.matchAll(YIL_KALIBI)];
     let deneyimVar = false;
     let yonetimVar = false;
-    yillar.forEach((m, i) => {
+    const sirketAnlatiyor = SIRKET_KENDI.test(k) && !ADAYA_SESLENIS.test(k);
+    yillar.forEach(m => {
       const minYil = /^\d+$/.test(m[1]) ? Number(m[1]) : SAYI_DEGERI[m[1]];
-      const pencere = k.slice(Math.max(0, m.index! - 30), i + 1 < yillar.length ? yillar[i + 1].index : k.length);
+      // Yönetim kelimesi yıl ifadesinin hemen yanında olmalı: yıldan sonraki ilk virgüle ya da "ve/and"e kadar,
+      // yıldan önce de aynı yan cümle içinde.
+      const sonrasi = k.slice(m.index! + m[0].length);
+      const kesim = sonrasi.search(/[,;.]|\s(?:and|or|ve|veya|ile)\s/);
+      const oncesi = k.slice(Math.max(0, m.index! - 30), m.index).split(/[,;.]/).pop() ?? '';
+      const pencere = `${oncesi} ${kesim >= 0 ? sonrasi.slice(0, kesim) : sonrasi.slice(0, 60)}`;
       if (YONETIM_KALIBI.test(pencere)) {
         if (!yonetimVar) ekle(c, { tur: 'yoneticilik', deger: { minYil }, cikarma: `yönetim deneyimi yılı ("${m[0].trim()}")` });
         yonetimVar = true;
         return;
       }
-      if (deneyimVar || (!DENEYIM_KELIMESI.test(k) && !/(years?|yil)\s+in\s/.test(k.slice(m.index)))) return;
+      if (deneyimVar || sirketAnlatiyor || (!DENEYIM_KELIMESI.test(k) && !/(years?|yil)\s+in\s/.test(k.slice(m.index)))) return;
       const { alan, alanHam } = alanBul(k, m);
       ekle(c, { tur: 'deneyim', deger: { minYil, alan, alanHam }, cikarma: `deneyim yılı kalıbı ("${m[0].trim()}"${m[2] ? ', aralığın alt sınırı' : ''})` });
       deneyimVar = true;
@@ -185,15 +204,23 @@ export function sartlariCikar(cumleler: Cumle[], ust: IlanUstBilgi): Sart[] {
       ekle(c, { tur: 'egitim', deger: { derece }, cikarma: dereceler.length > 1 ? `eğitim kalıbı; kabul edilen en düşük derece: ${DERECE_ADLARI[derece]}` : 'eğitim kalıbı' });
     }
 
-    // Dil
+    // Dil: her dil ayrı şart; seviye o dilin adına en yakın seviye ifadesinden
     const diller = dilleriBul(c.metin);
     if (diller.length > 0) {
-      const sev = seviyeEsle(c.metin);
-      ekle(c, {
-        tur: 'dil',
-        deger: { dil: diller[0].dil, seviye: sev.seviye ?? 'B1', seviyeVarsayildi: !sev.seviye },
-        cikarma: sev.seviye ? `dil ve seviye ifadesi (${sev.not})` : 'dil adı var, seviye yazmıyor; B1 varsayıldı',
-      });
+      const seviyeler = seviyeIfadeleriniBul(c.metin);
+      for (const d of diller) {
+        const uzaklik = (s: (typeof seviyeler)[number]) => (s.son <= d.bas ? d.bas - s.son : s.bas - d.bas + 0.5);
+        const sev = [...seviyeler].sort((a, b) => uzaklik(a) - uzaklik(b))[0];
+        ekle(
+          c,
+          {
+            tur: 'dil',
+            deger: { dil: d.dil, seviye: sev?.seviye ?? 'B1', seviyeVarsayildi: !sev, eslendi: !!sev && !sev.dogrudan },
+            cikarma: sev ? `dil ve seviye ifadesi (${sev.not})` : 'dil adı var, seviye yazmıyor; B1 varsayıldı',
+          },
+          d.dil,
+        );
+      }
     }
 
     if (ASKERLIK_KALIBI.test(k)) {
@@ -212,8 +239,10 @@ export function sartlariCikar(cumleler: Cumle[], ust: IlanUstBilgi): Sart[] {
       ekle(c, { tur: 'konum', deger: { sehir }, cikarma: sehirBul(c.metin) ? 'konum ifadesi ve şehir' : 'konum ifadesi; şehir ilanın konumundan' });
     }
 
-    if (VARDIYA_KALIBI.test(k)) ekle(c, { tur: 'calisma-duzeni', deger: { duzen: 'vardiya' }, cikarma: 'vardiya ifadesi' });
-    else if (HAFTA_SONU_KALIBI.test(k)) ekle(c, { tur: 'calisma-duzeni', deger: { duzen: 'hafta-sonu' }, cikarma: 'hafta sonu ifadesi' });
+    if (!OLUMSUZ_DUZEN.test(k)) {
+      if (VARDIYA_KALIBI.test(k)) ekle(c, { tur: 'calisma-duzeni', deger: { duzen: 'vardiya' }, cikarma: 'vardiya ifadesi' });
+      else if (HAFTA_SONU_KALIBI.test(k)) ekle(c, { tur: 'calisma-duzeni', deger: { duzen: 'hafta-sonu' }, cikarma: 'hafta sonu ifadesi' });
+    }
 
     // Beceriler ve kişisel beceriler (bir cümlede birden fazla olabilir)
     // İlanın kendi ifadesi gösterilsin diye terimler eş anlamlılarıyla genişletilmiş; grup başına birebir > ek.
